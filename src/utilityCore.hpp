@@ -32,6 +32,7 @@ glm::mat4 buildTransformationMatrix(glm::vec3 translation, glm::vec3 rotation, g
 void printCudaMat4(const cudaMat4 &m);
 std::string convertIntToString(int number);
 std::istream& safeGetline(std::istream& is, std::string& t); //Thanks to http://stackoverflow.com/a/6089413
+int divup(int num, int denominator);
 
 //-----------------------------
 //-------GLM Printers----------
