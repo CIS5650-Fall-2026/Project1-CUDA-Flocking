@@ -1,0 +1,75 @@
+{
+  "source": "Actual OpenGL GL_BACK framebuffer, RGB PPM; row order inverted only",
+  "algorithm": "coherent",
+  "boids": 5000,
+  "block_size": 128,
+  "neighbor_cells": 8,
+  "seed": 1,
+  "dt": 0.200000003,
+  "discarded_initial_steps": 300,
+  "capture_frames": 150,
+  "simulation_steps_between_frames": 1,
+  "first_captured_step": 301,
+  "last_captured_step": 450,
+  "width": 1280,
+  "height": 720,
+  "camera_theta": 1.220000029,
+  "camera_phi": -0.6999999881,
+  "camera_zoom": 4,
+  "point_size": 2,
+  "fixed_camera": true,
+  "performance_measurement": false,
+  "playback_fps": 25,
+  "gif_frames": 150,
+  "gif_duration_seconds": 6.0,
+  "screenshot_frame_index": 75,
+  "screenshot_simulation_step": 376,
+  "png_encoding": "lossless; source RGB pixels verified identical",
+  "gif_encoding": "fixed 216-color RGB palette, no dithering; source dimensions preserved",
+  "playback_is_performance_evidence": false,
+  "files": {
+    "boids-screenshot.png": {
+      "sha256": "11d0131a25122716eb2631c8928cb3a37f30234ba7ced14ac44ccc9e9ee16e5f",
+      "bytes": 44899
+    },
+    "boids-fixed-camera.gif": {
+      "sha256": "5ad3fc56180f4f8b02c08c800b9dfaf0ebed31f0cdc5affecb26175820ceec43",
+      "bytes": 3122061
+    }
+  },
+  "validation": {
+    "png_rgb_identical_to_ppm": true,
+    "all_gif_frames_distinct": true,
+    "gif_frame_count": 150,
+    "gif_unique_frame_count": 150,
+    "gif_frame_duration_ms": 40,
+    "gif_total_duration_ms": 6000,
+    "first_middle_last_frame_checks": [
+      {
+        "frame_index": 0,
+        "simulation_step": 301,
+        "nonblack_pixels": 19002,
+        "chromatic_pixels": 4112,
+        "rgb_sha256": "4c5b588f4506055ef266a30cd745a9a3a560e423d5f63c2fbba71aa784bab3c2",
+        "visually_inspected": true
+      },
+      {
+        "frame_index": 75,
+        "simulation_step": 376,
+        "nonblack_pixels": 19013,
+        "chromatic_pixels": 4895,
+        "rgb_sha256": "e1fad528d28a3cc5481fbdaa69c9d41f12140e07d51edc17f7d8fafa0c036eec",
+        "visually_inspected": true
+      },
+      {
+        "frame_index": 149,
+        "simulation_step": 450,
+        "nonblack_pixels": 19040,
+        "chromatic_pixels": 5424,
+        "rgb_sha256": "fa09a92f1140d7bb872eb50341fc07da2ad5ab68758dcd0035d59a8f7f2e1537",
+        "visually_inspected": true
+      }
+    ],
+    "visual_inspection": "Actual first, middle, and last frame inspected; fixed camera, colored flocking clusters, expected original framing, no blank or inverted frame."
+  }
+}

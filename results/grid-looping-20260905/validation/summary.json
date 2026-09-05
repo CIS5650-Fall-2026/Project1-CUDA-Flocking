@@ -1,0 +1,81 @@
+{
+  "passed": true,
+  "configurations": 6,
+  "total_fixtures": 810,
+  "total_continuation_steps": 720,
+  "total_numeric_steps": 3150,
+  "total_gpu_neighbor_pair_checks": 43799472,
+  "max_position_error": 9.5367431640625e-07,
+  "max_velocity_error": 4.03821468353271e-06,
+  "absolute_tolerance": 2e-05,
+  "dynamic_small_cell_counts": [
+    64,
+    75,
+    80,
+    100,
+    125
+  ],
+  "configuration_checks": {
+    "passed": true,
+    "cases": [
+      {
+        "case": "fixed_width_conflict",
+        "accepted": false,
+        "expected_accepted": false
+      },
+      {
+        "case": "invalid_mode",
+        "accepted": false,
+        "expected_accepted": false
+      },
+      {
+        "case": "zero_width",
+        "accepted": false,
+        "expected_accepted": false
+      },
+      {
+        "case": "negative_width",
+        "accepted": false,
+        "expected_accepted": false
+      },
+      {
+        "case": "nan_width",
+        "accepted": false,
+        "expected_accepted": false
+      },
+      {
+        "case": "leading_zero_decimal",
+        "accepted": true,
+        "expected_accepted": true
+      },
+      {
+        "case": "dynamic_default",
+        "accepted": true,
+        "expected_accepted": true
+      }
+    ]
+  },
+  "overflow_check": {
+    "passed": true,
+    "cell_width": 0.01,
+    "return_code": 1,
+    "expected_error": "Grid cell count exceeds the integer indexing range",
+    "output": "Appending repeat results to: D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\grid-looping-work\\configuration-checks\\overflow.csv\nGPU: NVIDIA GeForce RTX 4070 Laptop GPU (SM 8.9), build: Release, block size: 128, compiled grid search: dynamic, fixed neighbor cells: 0\nWall time includes host submission and completion; CUDA event time spans the complete batch.\nCUDA event time is not a sum of isolated kernel execution times.\nBenchmark error: Grid cell count exceeds the integer indexing range\n"
+  },
+  "visual_metadata_checks": {
+    "status": "passed",
+    "checks": 99,
+    "valid_modes": 6,
+    "invalid_metadata_cases": 12,
+    "schema_columns": 39,
+    "gpu_used": false
+  },
+  "visual_smoke": {
+    "passed": true,
+    "grid_search_mode": "dynamic",
+    "cell_width": 10,
+    "warmup_frames": 100,
+    "measured_frames": 500,
+    "note": "Functional integration check; not included in performance comparisons."
+  }
+}

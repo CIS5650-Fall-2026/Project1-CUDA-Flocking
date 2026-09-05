@@ -1,0 +1,140 @@
+{
+  "status": "passed",
+  "observations": 150,
+  "configurations": 5,
+  "groups": 30,
+  "samples_per_group": 5,
+  "device": {
+    "gpu_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "compute_capability": "8.9",
+    "cuda_runtime_version": 12090,
+    "cuda_driver_version": 13030,
+    "device_index": 0,
+    "build_config": "Release"
+  },
+  "provenance": {
+    "raw_sha256": "6b796282be0b72bace07962d754dca5f3a49912cfaca887795af12a62f1105f2",
+    "source_snapshot_files_verified": 15,
+    "recorded_binary_hashes": 5,
+    "local_binary_hashes_verified": 5,
+    "recorded_sample_hashes": 150,
+    "local_native_sample_hashes_verified": 150,
+    "note": "Local build artifacts from --work-dir are checked only with --verify-local; source-snapshot and raw hashes are always checked."
+  },
+  "protocol": {
+    "algorithm": "coherent",
+    "fixed_neighbor_cells": 27,
+    "grid_cell_width": 5,
+    "block_size": 128,
+    "seed": 1,
+    "dt": 0.20000000298023224,
+    "warmup_steps": 100,
+    "measured_steps": 500,
+    "native_repeat": 1,
+    "collection_repeats": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "scope": "Complete simulation steps including grouped-query setup, when applicable",
+    "summary": "Median and observed min-max across five independent fresh-process samples",
+    "speedup": "Baseline median wall time / shared median wall time; values above 1 favor shared",
+    "speedup_envelope": "Baseline min / shared max through baseline max / shared min; not a confidence interval",
+    "grouped_global_control_tile_size": 32,
+    "attribution": "Shared32 matches grouped-global query mapping and batch size; shared64/shared128 also change batching"
+  },
+  "speedup_comparisons": 36,
+  "speedup_ranges": {
+    "vs_global": {
+      "all_tiles": {
+        "minimum": 0.21396441017613033,
+        "maximum": 1.5934429132299552,
+        "comparisons": 18,
+        "medians_above_1": 3,
+        "observed_ranges_overlap": 2
+      },
+      "shared32": {
+        "minimum": 0.24236675389909326,
+        "maximum": 1.5934429132299552,
+        "comparisons": 6,
+        "medians_above_1": 1,
+        "observed_ranges_overlap": 2
+      },
+      "shared64": {
+        "minimum": 0.21575738388563503,
+        "maximum": 1.4977253081807447,
+        "comparisons": 6,
+        "medians_above_1": 1,
+        "observed_ranges_overlap": 0
+      },
+      "shared128": {
+        "minimum": 0.21396441017613033,
+        "maximum": 1.4713182587790177,
+        "comparisons": 6,
+        "medians_above_1": 1,
+        "observed_ranges_overlap": 0
+      }
+    },
+    "vs_grouped_global": {
+      "all_tiles": {
+        "minimum": 0.9104808859239725,
+        "maximum": 1.031341131111073,
+        "comparisons": 18,
+        "medians_above_1": 3,
+        "observed_ranges_overlap": 9
+      },
+      "shared32": {
+        "minimum": 0.9755065263278816,
+        "maximum": 1.031341131111073,
+        "comparisons": 6,
+        "medians_above_1": 3,
+        "observed_ranges_overlap": 4
+      },
+      "shared64": {
+        "minimum": 0.9131760499976632,
+        "maximum": 0.9833217192958085,
+        "comparisons": 6,
+        "medians_above_1": 0,
+        "observed_ranges_overlap": 3
+      },
+      "shared128": {
+        "minimum": 0.9104808859239725,
+        "maximum": 0.9920810835555325,
+        "comparisons": 6,
+        "medians_above_1": 0,
+        "observed_ranges_overlap": 2
+      }
+    }
+  },
+  "best_configuration_by_population": [
+    {
+      "boids": 1000,
+      "configuration": "global"
+    },
+    {
+      "boids": 5000,
+      "configuration": "global"
+    },
+    {
+      "boids": 10000,
+      "configuration": "global"
+    },
+    {
+      "boids": 20000,
+      "configuration": "grouped_global"
+    },
+    {
+      "boids": 50000,
+      "configuration": "global"
+    },
+    {
+      "boids": 100000,
+      "configuration": "global"
+    }
+  ],
+  "plot_environment": {
+    "matplotlib": "3.11.1"
+  }
+}

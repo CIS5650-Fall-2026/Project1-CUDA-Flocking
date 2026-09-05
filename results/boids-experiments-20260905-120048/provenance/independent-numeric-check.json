@@ -1,0 +1,16 @@
+{
+  "accepted_rows": 275,
+  "raw_counts": {
+    "A-headless.csv": 100,
+    "A-visualized.csv": 100,
+    "B-headless.csv": 75
+  },
+  "configurations": 55,
+  "speedup_comparisons": 44,
+  "maximum_relative_summary_error": 1.235250965692103e-15,
+  "source_job_hashes_and_aggregate_rows_match": true,
+  "accepted_job_intervals_do_not_overlap": true,
+  "superseded_rows_preserved": 30,
+  "single_run_storage": "raw/runs.zip",
+  "all_checks_passed": true
+}

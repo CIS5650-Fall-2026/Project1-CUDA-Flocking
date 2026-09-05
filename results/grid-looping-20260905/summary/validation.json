@@ -1,0 +1,38 @@
+{
+  "status": "passed",
+  "input": "raw/headless.csv",
+  "sha256": "d6ca025f4e1f355d73e5d698509abd10699309bbbd94979173818e533336e045",
+  "observations": 240,
+  "configurations": 6,
+  "groups": 48,
+  "samples_per_group": 5,
+  "device": {
+    "gpu_name": "NVIDIA GeForce RTX 4070 Laptop GPU",
+    "compute_capability": "8.9",
+    "cuda_runtime_version": 12090,
+    "cuda_driver_version": 13030,
+    "device_index": 0,
+    "build_config": "Release"
+  },
+  "protocol": {
+    "block_size": 128,
+    "seed": 1,
+    "dt": 0.20000000298023224,
+    "warmup_steps": 100,
+    "measured_steps": 500,
+    "native_repeat": 1,
+    "collection_repeats": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "summary": "median and observed min-max of five independent process samples",
+    "speedup": "fixed median wall time / dynamic median wall time at equal cell width"
+  },
+  "plot_environment": {
+    "matplotlib": "3.11.1"
+  },
+  "matched_speedup_comparisons": 16
+}
