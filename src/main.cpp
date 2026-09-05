@@ -1,4 +1,4 @@
-/**
+﻿/**
 * @file      main.cpp
 * @brief     Example Boids flocking simulation for CIS 5650
 * @authors   Liam Boone, Kai Ninomiya, Kangning (Gary) Li
@@ -23,8 +23,8 @@
 
 // LOOK-2.1 LOOK-2.3 - toggles for UNIFORM_GRID and COHERENT_GRID
 #define VISUALIZE 1
-#define UNIFORM_GRID 0
-#define COHERENT_GRID 0
+#define UNIFORM_GRID 1
+#define COHERENT_GRID 1
 
 // LOOK-1.2 - change this to adjust particle count in the simulation
 const int N_FOR_VIS = 5000;
@@ -132,12 +132,12 @@ bool init(int argc, char **argv) {
 void initVAO() {
 
   std::unique_ptr<GLfloat[]> bodies{ new GLfloat[4 * (N_FOR_VIS)] };
-  std::unique_ptr<GLuint[]> bindices{ new GLuint[N_FOR_VIS] };
+  std::unique_ptr<GLuint[]> bindices{ new GLuint[(N_FOR_VIS)] };
 
   glm::vec4 ul(-1.0, -1.0, 1.0, 1.0);
   glm::vec4 lr(1.0, 1.0, 0.0, 0.0);
 
-  for (int i = 0; i < N_FOR_VIS; i++) {
+  for (int i = 0; i < (N_FOR_VIS); i++) {
     bodies[4 * i + 0] = 0.0f;
     bodies[4 * i + 1] = 0.0f;
     bodies[4 * i + 2] = 0.0f;
@@ -256,7 +256,7 @@ void initShaders(GLuint * program) {
       glUseProgram(program[PROG_BOID]);
       glBindVertexArray(boidVAO);
       glPointSize((GLfloat)pointSize);
-      glDrawElements(GL_POINTS, N_FOR_VIS + 1, GL_UNSIGNED_INT, 0);
+      glDrawElements(GL_POINTS, (N_FOR_VIS) + 1, GL_UNSIGNED_INT, 0);
       glPointSize(1.0f);
 
       glUseProgram(0);
@@ -268,7 +268,6 @@ void initShaders(GLuint * program) {
     glfwDestroyWindow(window);
     glfwTerminate();
   }
-
 
   void errorCallback(int error, const char *description) {
     fprintf(stderr, "error %d: %s\n", error, description);
