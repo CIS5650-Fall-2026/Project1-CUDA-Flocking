@@ -1,0 +1,21 @@
+{
+  "capture_build_ended_at": "2026-09-05T12:03:56.811586-04:00",
+  "replacements": [
+    {
+      "original_job": "A-headless-all-n1000-b128-c8",
+      "replacement_job": "A-headless-all-n1000-b128-c8-replacement-no-build-overlap",
+      "reason": "Auxiliary media-capture tool compilation overlapped the beginning of this job; superseded based on timestamp evidence, not measured speed.",
+      "original_csv": "raw/runs/A-headless-all-n1000-b128-c8.csv",
+      "replacement_csv": "raw/runs/A-headless-all-n1000-b128-c8-replacement-no-build-overlap.csv"
+    },
+    {
+      "original_job": "A-headless-all-n5000-b128-c8",
+      "replacement_job": "A-headless-all-n5000-b128-c8-replacement-no-build-overlap",
+      "reason": "Auxiliary media-capture tool compilation overlapped the beginning of this job; superseded based on timestamp evidence, not measured speed.",
+      "original_csv": "raw/runs/A-headless-all-n5000-b128-c8.csv",
+      "replacement_csv": "raw/runs/A-headless-all-n5000-b128-c8-replacement-no-build-overlap.csv"
+    }
+  ],
+  "accepted_rows": 275,
+  "superseded_rows_retained": 30
+}

@@ -1,0 +1,25 @@
+{
+  "captured_at": "2026-09-05T12:00:48.7295902-04:00",
+  "processor": {
+    "Name": "Intel(R) Core(TM) i7-14650HX"
+  },
+  "system": {
+    "Caption": "Microsoft Windows 11 家庭版 中文版",
+    "Version": "10.0.26200"
+  },
+  "computer": {
+    "Model": "OMEN by HP Gaming Laptop 16-wf1xxx",
+    "TotalPhysicalMemory": 34049155072
+  },
+  "battery": {
+    "BatteryStatus": 2,
+    "EstimatedChargeRemaining": 100
+  },
+  "power_scheme": "电源方案 GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (高性能)",
+  "gpu": [
+    "name, driver_version, memory.total [MiB], pstate, temperature.gpu, power.draw [W], clocks.current.graphics [MHz], clocks.current.memory [MHz]",
+    "NVIDIA GeForce RTX 4070 Laptop GPU, 610.88, 8188 MiB, P8, 55, 7.38 W, 330 MHz, 405 MHz"
+  ],
+  "cmake": "cmake version 3.31.8",
+  "cuda": "Build cuda_12.9.r12.9/compiler.35813241_0"
+}

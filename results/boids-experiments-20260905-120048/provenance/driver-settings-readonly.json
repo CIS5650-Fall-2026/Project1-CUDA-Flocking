@@ -1,0 +1,166 @@
+{
+  "timestamp": "2026-09-05T12:04:40.585231-04:00",
+  "method": "Read-only NVIDIA NVAPI DRS; no UI automation, no driver setting mutations, no simulation",
+  "sources": [
+    {
+      "file": "nvapi.h",
+      "url": "https://raw.githubusercontent.com/NVIDIA/nvapi/main/nvapi.h",
+      "sha256": "76bbb71107c1388134d41712bed56bb6d80ec426f9bb2c168e2d6941b90f16ca"
+    },
+    {
+      "file": "NvApiDriverSettings.h",
+      "url": "https://raw.githubusercontent.com/NVIDIA/nvapi/main/NvApiDriverSettings.h",
+      "sha256": "95ffda903832840343a81189e052a0756774bd92e4b37f2dc49598d493f951d4"
+    },
+    {
+      "file": "nvapi_interface.h",
+      "url": "https://raw.githubusercontent.com/NVIDIA/nvapi/main/nvapi_interface.h",
+      "sha256": "d279f81e7f92f2743bfea2ec7ada693001805e13645eb1c6f2af44ef9c342834"
+    },
+    {
+      "file": "nvapi_lite_common.h",
+      "url": "https://raw.githubusercontent.com/NVIDIA/nvapi/main/nvapi_lite_common.h",
+      "sha256": "3904baab8e8501a53746ddf4e5b13a2e1d5acd6ee50f8c3c2eadd8e4d62c55f2"
+    }
+  ],
+  "api_calls": [
+    {
+      "name": "NvAPI_GetErrorMessage",
+      "interface_id": "0x6c2d048c"
+    },
+    {
+      "name": "NvAPI_Initialize",
+      "interface_id": "0x150e828"
+    },
+    {
+      "name": "NvAPI_DRS_DestroySession",
+      "interface_id": "0xdad9cff8"
+    },
+    {
+      "name": "NvAPI_DRS_CreateSession",
+      "interface_id": "0x694d52e"
+    },
+    {
+      "name": "NvAPI_DRS_LoadSettings",
+      "interface_id": "0x375dbd6b"
+    },
+    {
+      "name": "NvAPI_DRS_GetProfileInfo",
+      "interface_id": "0x61cd6fd6"
+    },
+    {
+      "name": "NvAPI_DRS_GetSetting",
+      "interface_id": "0x73bf8338"
+    },
+    {
+      "name": "NvAPI_DRS_FindApplicationByName",
+      "interface_id": "0xeee566b2"
+    },
+    {
+      "name": "NvAPI_DRS_GetCurrentGlobalProfile",
+      "interface_id": "0x617bff9f"
+    },
+    {
+      "name": "NvAPI_DRS_GetBaseProfile",
+      "interface_id": "0xda8466a0"
+    },
+    {
+      "name": "NvAPI_Unload",
+      "interface_id": "0xd22bdd7e"
+    }
+  ],
+  "structure_sizes": {
+    "Binary": 4100,
+    "Value": 4100,
+    "Setting": 12320,
+    "Profile": 4116,
+    "Application": 20492
+  },
+  "profiles": [
+    {
+      "scope": "current_global",
+      "profile_status": {
+        "code": 0,
+        "message": "NVAPI_OK"
+      },
+      "settings": [
+        {
+          "symbol": "VSYNCMODE_ID",
+          "setting_id": "0xa879cf",
+          "status": {
+            "code": -160,
+            "message": "NVAPI_SETTING_NOT_FOUND"
+          }
+        },
+        {
+          "symbol": "FRL_FPS_ID",
+          "setting_id": "0x10835002",
+          "status": {
+            "code": -160,
+            "message": "NVAPI_SETTING_NOT_FOUND"
+          }
+        },
+        {
+          "symbol": "APPIDLE_DYNAMIC_FRL_FPS_ID",
+          "setting_id": "0x10835016",
+          "status": {
+            "code": -160,
+            "message": "NVAPI_SETTING_NOT_FOUND"
+          }
+        }
+      ],
+      "profile_name": "Base Profile"
+    },
+    {
+      "scope": "base",
+      "profile_status": {
+        "code": 0,
+        "message": "NVAPI_OK"
+      },
+      "settings": [
+        {
+          "symbol": "VSYNCMODE_ID",
+          "setting_id": "0xa879cf",
+          "status": {
+            "code": -160,
+            "message": "NVAPI_SETTING_NOT_FOUND"
+          }
+        },
+        {
+          "symbol": "FRL_FPS_ID",
+          "setting_id": "0x10835002",
+          "status": {
+            "code": -160,
+            "message": "NVAPI_SETTING_NOT_FOUND"
+          }
+        },
+        {
+          "symbol": "APPIDLE_DYNAMIC_FRL_FPS_ID",
+          "setting_id": "0x10835016",
+          "status": {
+            "code": -160,
+            "message": "NVAPI_SETTING_NOT_FOUND"
+          }
+        }
+      ],
+      "profile_name": "Base Profile"
+    }
+  ],
+  "applications": [
+    {
+      "executable_path": "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\bin\\Release\\cis5650_boids.exe",
+      "status": {
+        "code": -166,
+        "message": "NVAPI_EXECUTABLE_NOT_FOUND"
+      }
+    }
+  ],
+  "result": "completed",
+  "destroy_session_status": {
+    "code": 0,
+    "message": "NVAPI_OK"
+  },
+  "unload_status": {
+    "code": 0
+  }
+}

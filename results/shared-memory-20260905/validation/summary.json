@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "configurations": [
+    "global",
+    "grouped_global",
+    "shared32",
+    "shared64",
+    "shared128"
+  ],
+  "fixtures_total": 775,
+  "numeric_steps_total": 2925,
+  "continuation_steps_total": 600,
+  "max_position_error": 8.45175236463547e-07,
+  "max_velocity_error": 4.22634184360504e-06,
+  "absolute_tolerance": 2e-05,
+  "default8_regression_passed": true,
+  "sanitizer_broad": "sanitizer-summary.json",
+  "sanitizer_targeted": "sanitizer-targeted-summary.json",
+  "tooling_checks": "tooling-checks.zip"
+}

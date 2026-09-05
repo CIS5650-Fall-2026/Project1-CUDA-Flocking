@@ -1,0 +1,70 @@
+{
+  "binary_sha256": "3c488b19825220ecd235d5a5374fd5d60ce3e11f6d700142b263efa7bb447ec7",
+  "sanitizer": "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9\\compute-sanitizer\\compute-sanitizer.exe",
+  "checks": [
+    {
+      "tool": "memcheck",
+      "exit_code": 0,
+      "started_utc": "2026-09-05T19:50:56.384964+00:00",
+      "command": [
+        "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9\\compute-sanitizer\\compute-sanitizer.exe",
+        "--tool",
+        "memcheck",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\sanitizer\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\sanitizer-memcheck.json"
+      ],
+      "log": "sanitizer-memcheck.txt",
+      "numerical_report": "sanitizer-memcheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=32 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    },
+    {
+      "tool": "racecheck",
+      "exit_code": 0,
+      "started_utc": "2026-09-05T19:50:59.269319+00:00",
+      "command": [
+        "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9\\compute-sanitizer\\compute-sanitizer.exe",
+        "--tool",
+        "racecheck",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\sanitizer\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\sanitizer-racecheck.json"
+      ],
+      "log": "sanitizer-racecheck.txt",
+      "numerical_report": "sanitizer-racecheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=32 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+      ]
+    },
+    {
+      "tool": "synccheck",
+      "exit_code": 0,
+      "started_utc": "2026-09-05T19:52:13.346706+00:00",
+      "command": [
+        "C:\\Program Files\\NVIDIA GPU Computing Toolkit\\CUDA\\v12.9\\compute-sanitizer\\compute-sanitizer.exe",
+        "--tool",
+        "synccheck",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\sanitizer\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\sanitizer-synccheck.json"
+      ],
+      "log": "sanitizer-synccheck.txt",
+      "numerical_report": "sanitizer-synccheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=32 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= ERROR SUMMARY: 0 errors"
+      ]
+    }
+  ],
+  "details_archive": "sanitizer-details.zip"
+}

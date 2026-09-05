@@ -1,0 +1,331 @@
+{
+  "scope": "Only production kernUpdateVelCoherentGrouped kernel launches are instrumented; all quick-suite numerical and task checks still run. The earlier broad shared32 sanitizer runs are indexed separately in sanitizer-summary.json.",
+  "kernel_filter": "kns=kernUpdateVelCoherentGrouped",
+  "sanitizer": "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.9/compute-sanitizer/compute-sanitizer.exe",
+  "sanitizer_version": "NVIDIA (R) Compute Sanitizer\nCopyright (c) 2020-2025 NVIDIA Corporation\nVersion 2025.2.0.0 (build 35692658) (public-release)",
+  "source_sha256_at_preparation": {
+    "src/kernel.cu": "c14bc5bce7bec646cf820a4c6dce7e7c6e6be2d8528e01cce526aaf69e8959fe",
+    "src/kernel.h": "ad1a677d8226be818b61c177ddf0384006867fcc0467a5985e5d0ca29f0cfde0",
+    "tests/grid_looping_validation.cu": "05322cc605538bce80f14a2e622dfcd611542bbe6782647a5e6cd6bc569d7c1e",
+    "CMakeLists.txt": "2af7951c3025d521983cb8484c57e7dcb1604082b1161622cc237489bb402c5f",
+    "tests/CMakeLists.txt": "92b21ed8f0c03031cfe56503e74f1e7c16b8f6a80c3d439243d995d2c75728e4"
+  },
+  "variants": [
+    {
+      "configuration": "shared32",
+      "binary": "build\\shared-memory-work\\binaries\\shared32\\cis5650_boids_validation.exe",
+      "binary_sha256": "bd0d30b7dce369f1d928c8e4cb2e915c563d666b06bf920cb06235ad242d6105",
+      "matching_kernel_symbols": [
+        "STT_FUNC         STB_GLOBAL STO_ENTRY      _Z28kernUpdateVelCoherentGroupedILb1EEviPKiS1_PKN3glm5tvec3IfLNS2_9precisionE0EEES7_PS5_PKNS2_5tvec2IiLS4_0EEES1_"
+      ]
+    },
+    {
+      "configuration": "shared64",
+      "binary": "build\\shared-memory-work\\binaries\\shared64\\cis5650_boids_validation.exe",
+      "binary_sha256": "664a91863aecc3bef3f7cb81180d2dfa372bcbe39b77a240504a42b6cb438b13",
+      "matching_kernel_symbols": [
+        "STT_FUNC         STB_GLOBAL STO_ENTRY      _Z28kernUpdateVelCoherentGroupedILb1EEviPKiS1_PKN3glm5tvec3IfLNS2_9precisionE0EEES7_PS5_PKNS2_5tvec2IiLS4_0EEES1_"
+      ]
+    },
+    {
+      "configuration": "shared128",
+      "binary": "build\\shared-memory-work\\binaries\\shared128\\cis5650_boids_validation.exe",
+      "binary_sha256": "5e57942ca7cd610b58e26ef7f5afa0958466a20ae5112186eabd32eb2400587d",
+      "matching_kernel_symbols": [
+        "STT_FUNC         STB_GLOBAL STO_ENTRY      _Z28kernUpdateVelCoherentGroupedILb1EEviPKiS1_PKN3glm5tvec3IfLNS2_9precisionE0EEES7_PS5_PKNS2_5tvec2IiLS4_0EEES1_"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "configuration": "shared32",
+      "tool": "memcheck",
+      "binary_sha256": "bd0d30b7dce369f1d928c8e4cb2e915c563d666b06bf920cb06235ad242d6105",
+      "command": [
+        "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.9/compute-sanitizer/compute-sanitizer.exe",
+        "--tool",
+        "memcheck",
+        "--kernel-name",
+        "kns=kernUpdateVelCoherentGrouped",
+        "--print-session-details",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\binaries\\shared32\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\targeted-shared32-memcheck.json"
+      ],
+      "started_utc": "2026-09-05T19:58:45.919852+00:00",
+      "elapsed_seconds": 2.7245129000002635,
+      "exit_code": 0,
+      "log": "targeted-shared32-memcheck.txt",
+      "numerical_report": "targeted-shared32-memcheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=32 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= ERROR SUMMARY: 0 errors"
+      ],
+      "numerical_passed": true,
+      "fixtures": 39,
+      "continuation_steps": 12,
+      "sanitizer_passed": true,
+      "passed": true
+    },
+    {
+      "configuration": "shared32",
+      "tool": "racecheck",
+      "binary_sha256": "bd0d30b7dce369f1d928c8e4cb2e915c563d666b06bf920cb06235ad242d6105",
+      "command": [
+        "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.9/compute-sanitizer/compute-sanitizer.exe",
+        "--tool",
+        "racecheck",
+        "--kernel-name",
+        "kns=kernUpdateVelCoherentGrouped",
+        "--print-session-details",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\binaries\\shared32\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\targeted-shared32-racecheck.json"
+      ],
+      "started_utc": "2026-09-05T19:58:48.651623+00:00",
+      "elapsed_seconds": 8.577069599999959,
+      "exit_code": 0,
+      "log": "targeted-shared32-racecheck.txt",
+      "numerical_report": "targeted-shared32-racecheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=32 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+      ],
+      "numerical_passed": true,
+      "fixtures": 39,
+      "continuation_steps": 12,
+      "sanitizer_passed": true,
+      "passed": true
+    },
+    {
+      "configuration": "shared32",
+      "tool": "synccheck",
+      "binary_sha256": "bd0d30b7dce369f1d928c8e4cb2e915c563d666b06bf920cb06235ad242d6105",
+      "command": [
+        "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.9/compute-sanitizer/compute-sanitizer.exe",
+        "--tool",
+        "synccheck",
+        "--kernel-name",
+        "kns=kernUpdateVelCoherentGrouped",
+        "--print-session-details",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\binaries\\shared32\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\targeted-shared32-synccheck.json"
+      ],
+      "started_utc": "2026-09-05T19:58:57.237847+00:00",
+      "elapsed_seconds": 2.5285188000016205,
+      "exit_code": 0,
+      "log": "targeted-shared32-synccheck.txt",
+      "numerical_report": "targeted-shared32-synccheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=32 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= ERROR SUMMARY: 0 errors"
+      ],
+      "numerical_passed": true,
+      "fixtures": 39,
+      "continuation_steps": 12,
+      "sanitizer_passed": true,
+      "passed": true
+    },
+    {
+      "configuration": "shared64",
+      "tool": "memcheck",
+      "binary_sha256": "664a91863aecc3bef3f7cb81180d2dfa372bcbe39b77a240504a42b6cb438b13",
+      "command": [
+        "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.9/compute-sanitizer/compute-sanitizer.exe",
+        "--tool",
+        "memcheck",
+        "--kernel-name",
+        "kns=kernUpdateVelCoherentGrouped",
+        "--print-session-details",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\binaries\\shared64\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\targeted-shared64-memcheck.json"
+      ],
+      "started_utc": "2026-09-05T19:58:59.775025+00:00",
+      "elapsed_seconds": 2.782656200000929,
+      "exit_code": 0,
+      "log": "targeted-shared64-memcheck.txt",
+      "numerical_report": "targeted-shared64-memcheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=64 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= ERROR SUMMARY: 0 errors"
+      ],
+      "numerical_passed": true,
+      "fixtures": 39,
+      "continuation_steps": 12,
+      "sanitizer_passed": true,
+      "passed": true
+    },
+    {
+      "configuration": "shared64",
+      "tool": "racecheck",
+      "binary_sha256": "664a91863aecc3bef3f7cb81180d2dfa372bcbe39b77a240504a42b6cb438b13",
+      "command": [
+        "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.9/compute-sanitizer/compute-sanitizer.exe",
+        "--tool",
+        "racecheck",
+        "--kernel-name",
+        "kns=kernUpdateVelCoherentGrouped",
+        "--print-session-details",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\binaries\\shared64\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\targeted-shared64-racecheck.json"
+      ],
+      "started_utc": "2026-09-05T19:59:02.565849+00:00",
+      "elapsed_seconds": 8.583079399999406,
+      "exit_code": 0,
+      "log": "targeted-shared64-racecheck.txt",
+      "numerical_report": "targeted-shared64-racecheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=64 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+      ],
+      "numerical_passed": true,
+      "fixtures": 39,
+      "continuation_steps": 12,
+      "sanitizer_passed": true,
+      "passed": true
+    },
+    {
+      "configuration": "shared64",
+      "tool": "synccheck",
+      "binary_sha256": "664a91863aecc3bef3f7cb81180d2dfa372bcbe39b77a240504a42b6cb438b13",
+      "command": [
+        "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.9/compute-sanitizer/compute-sanitizer.exe",
+        "--tool",
+        "synccheck",
+        "--kernel-name",
+        "kns=kernUpdateVelCoherentGrouped",
+        "--print-session-details",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\binaries\\shared64\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\targeted-shared64-synccheck.json"
+      ],
+      "started_utc": "2026-09-05T19:59:11.156704+00:00",
+      "elapsed_seconds": 2.519583799999964,
+      "exit_code": 0,
+      "log": "targeted-shared64-synccheck.txt",
+      "numerical_report": "targeted-shared64-synccheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=64 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= ERROR SUMMARY: 0 errors"
+      ],
+      "numerical_passed": true,
+      "fixtures": 39,
+      "continuation_steps": 12,
+      "sanitizer_passed": true,
+      "passed": true
+    },
+    {
+      "configuration": "shared128",
+      "tool": "memcheck",
+      "binary_sha256": "5e57942ca7cd610b58e26ef7f5afa0958466a20ae5112186eabd32eb2400587d",
+      "command": [
+        "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.9/compute-sanitizer/compute-sanitizer.exe",
+        "--tool",
+        "memcheck",
+        "--kernel-name",
+        "kns=kernUpdateVelCoherentGrouped",
+        "--print-session-details",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\binaries\\shared128\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\targeted-shared128-memcheck.json"
+      ],
+      "started_utc": "2026-09-05T19:59:13.684169+00:00",
+      "elapsed_seconds": 2.72416019999946,
+      "exit_code": 0,
+      "log": "targeted-shared128-memcheck.txt",
+      "numerical_report": "targeted-shared128-memcheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=128 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= ERROR SUMMARY: 0 errors"
+      ],
+      "numerical_passed": true,
+      "fixtures": 39,
+      "continuation_steps": 12,
+      "sanitizer_passed": true,
+      "passed": true
+    },
+    {
+      "configuration": "shared128",
+      "tool": "racecheck",
+      "binary_sha256": "5e57942ca7cd610b58e26ef7f5afa0958466a20ae5112186eabd32eb2400587d",
+      "command": [
+        "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.9/compute-sanitizer/compute-sanitizer.exe",
+        "--tool",
+        "racecheck",
+        "--kernel-name",
+        "kns=kernUpdateVelCoherentGrouped",
+        "--print-session-details",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\binaries\\shared128\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\targeted-shared128-racecheck.json"
+      ],
+      "started_utc": "2026-09-05T19:59:16.417012+00:00",
+      "elapsed_seconds": 8.448236799998995,
+      "exit_code": 0,
+      "log": "targeted-shared128-racecheck.txt",
+      "numerical_report": "targeted-shared128-racecheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=128 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+      ],
+      "numerical_passed": true,
+      "fixtures": 39,
+      "continuation_steps": 12,
+      "sanitizer_passed": true,
+      "passed": true
+    },
+    {
+      "configuration": "shared128",
+      "tool": "synccheck",
+      "binary_sha256": "5e57942ca7cd610b58e26ef7f5afa0958466a20ae5112186eabd32eb2400587d",
+      "command": [
+        "C:/Program Files/NVIDIA GPU Computing Toolkit/CUDA/v12.9/compute-sanitizer/compute-sanitizer.exe",
+        "--tool",
+        "synccheck",
+        "--kernel-name",
+        "kns=kernUpdateVelCoherentGrouped",
+        "--print-session-details",
+        "--error-exitcode",
+        "99",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\build\\shared-memory-work\\binaries\\shared128\\cis5650_boids_validation.exe",
+        "--quick",
+        "D:\\CodeForCourses\\GPU Programming\\Project1-CUDA-Flocking\\results\\shared-memory-20260905\\validation\\targeted-shared128-synccheck.json"
+      ],
+      "started_utc": "2026-09-05T19:59:24.870987+00:00",
+      "elapsed_seconds": 2.729140899999038,
+      "exit_code": 0,
+      "log": "targeted-shared128-synccheck.txt",
+      "numerical_report": "targeted-shared128-synccheck.json",
+      "summary_lines": [
+        "SUMMARY mode=fixed width=5 coherent_kernel=2 shared_tile_size=128 quick=1 fixtures=39 continuation_steps=12 gpu_neighbor_pair_checks=1210486 max_position_error=4.76837158e-07 max_velocity_error=3.57627869e-07 failures=0",
+        "========= ERROR SUMMARY: 0 errors"
+      ],
+      "numerical_passed": true,
+      "fixtures": 39,
+      "continuation_steps": 12,
+      "sanitizer_passed": true,
+      "passed": true
+    }
+  ],
+  "passed": true,
+  "details_archive": "sanitizer-details.zip"
+}

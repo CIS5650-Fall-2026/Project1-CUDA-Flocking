@@ -1,0 +1,5 @@
+{
+  "cmake": "cmake version 3.31.8",
+  "cxx": "set(CMAKE_CXX_COMPILER_VERSION \"19.44.35213.0\")",
+  "cuda": "set(CMAKE_CUDA_COMPILER_VERSION \"12.9.41\")"
+}

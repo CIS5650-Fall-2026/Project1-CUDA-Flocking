@@ -1,0 +1,6 @@
+# Preserve recorded measurements and metadata so checksums survive checkout.
+results/**/*.csv -text whitespace=cr-at-eol
+results/**/*.json -text whitespace=cr-at-eol
+
+# Matplotlib emits trailing spaces inside SVG path data.
+results/**/figures/*.svg whitespace=-blank-at-eol

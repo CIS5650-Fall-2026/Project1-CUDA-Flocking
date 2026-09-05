@@ -1,0 +1,61 @@
+{
+  "status": "passed",
+  "method": "Independent stdlib recomputation; did not import analyze.py or collect.py",
+  "raw_sha256": "d6ca025f4e1f355d73e5d698509abd10699309bbbd94979173818e533336e045",
+  "planned_rows": 240,
+  "groups": 48,
+  "samples_per_group": 5,
+  "matched_width_ratios": 16,
+  "original_sample_files_hashed_and_compared": 240,
+  "binary_hashes_checked": 6,
+  "source_snapshot_hashes_checked": 15,
+  "current_source_hashes_checked": 15,
+  "randomized_schedule_verified": {
+    "seed": 20260905,
+    "blocks": 5,
+    "observations_per_block": 48
+  },
+  "paired_width_protocol_checks": 80,
+  "max_summary_absolute_difference": 0,
+  "max_ratio_absolute_difference": 0,
+  "max_throughput_inverse_relative_difference": 2.220446049250313e-16,
+  "speedup_range": [
+    0.9252631194497025,
+    1.0314563732071582
+  ],
+  "dynamic_10000_boids": {
+    "scattered": {
+      "width_rank_by_median_steps_per_second": [
+        10.0,
+        5.0,
+        7.5,
+        2.5
+      ],
+      "throughput_by_width": {
+        "10.0": 5654.905970223526,
+        "5.0": 5463.179264393839,
+        "7.5": 5285.311695971958,
+        "2.5": 4520.366511316737
+      }
+    },
+    "coherent": {
+      "width_rank_by_median_steps_per_second": [
+        10.0,
+        5.0,
+        7.5,
+        2.5
+      ],
+      "throughput_by_width": {
+        "10.0": 6197.653072734417,
+        "5.0": 6124.943956762796,
+        "7.5": 6106.855311498475,
+        "2.5": 5206.755035713132
+      }
+    }
+  },
+  "notes": [
+    "Speedup uses the ratio of per-configuration median wall times, not the median of per-repeat ratios.",
+    "The paired comparisons match algorithm, population, width, grid size, protocol, device, build and collection-repeat label.",
+    "Original per-process CSVs and binaries were checked in the local build/grid-looping-work archive; published combined raw CSV is independently hashed."
+  ]
+}
