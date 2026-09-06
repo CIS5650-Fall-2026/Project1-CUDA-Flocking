@@ -250,7 +250,55 @@ __device__ glm::vec3 computeVelocityChange(int N, int iSelf, const glm::vec3 *po
   // Rule 1: boids fly towards their local perceived center of mass, which excludes themselves
   // Rule 2: boids try to stay a distance d away from each other
   // Rule 3: boids try to match the speed of surrounding boids
-  return glm::vec3(0.0f, 0.0f, 0.0f);
+
+  glm::vec3 perceived_center(0.0f);
+  glm::vec3 separation(0.0f);
+  glm::vec3 perceived_velocity(0.0f);
+
+  int rule1NeighborCount = 0;
+  int rule3NeighborCount = 0;
+
+  for (int i = 0; i < N; ++i)
+  {
+      if (i == iSelf) {
+          continue;
+      }
+
+      float distance = glm::length(pos[i] - pos[iSelf]);
+
+      // Rule 1
+      if (distance < rule1Distance) {
+          perceived_center += pos[i];
+          rule1NeighborCount++;
+      }
+
+      // Rule 2
+      if (distance < rule2Distance) {
+          separation -= (pos[i] - pos[iSelf]);
+      }
+
+      // Rule 3
+      if (distance < rule3Distance) {
+          perceived_velocity += vel[i];
+          rule3NeighborCount++;
+      }
+  }
+
+  glm::vec3 velChange(0.0f);
+
+  if (rule1NeighborCount > 0) {
+      perceived_center /= rule1NeighborCount;
+      velChange += (perceived_center - pos[iSelf]) * rule1Scale;
+  }
+
+  velChange += separation * rule2Scale;
+
+  if (rule3NeighborCount > 0) {
+      perceived_velocity /= rule3NeighborCount;
+      velChange += perceived_velocity * rule3Scale;
+  }
+
+  return velChange;
 }
 
 /**
@@ -260,8 +308,21 @@ __device__ glm::vec3 computeVelocityChange(int N, int iSelf, const glm::vec3 *po
 __global__ void kernUpdateVelocityBruteForce(int N, glm::vec3 *pos,
   glm::vec3 *vel1, glm::vec3 *vel2) {
   // Compute a new velocity based on pos and vel1
+  int index = threadIdx.x + (blockIdx.x * blockDim.x);
+  if (index >= N) {
+      return;
+  }
+
+  glm::vec3 newVel = vel1[index] + computeVelocityChange(N, index, pos, vel1);
+  
   // Clamp the speed
+  float speed = glm::length(newVel);
+  if (speed > maxSpeed) {
+      newVel = newVel / speed * maxSpeed;
+  }
+
   // Record the new velocity into vel2. Question: why NOT vel1?
+  vel2[index] = newVel;
 }
 
 /**
@@ -365,7 +426,16 @@ __global__ void kernUpdateVelNeighborSearchCoherent(
 */
 void Boids::stepSimulationNaive(float dt) {
   // TODO-1.2 - use the kernels you wrote to step the simulation forward in time.
+  dim3 fullBlocksPerGrid((numObjects + blockSize - 1) / blockSize);
+
+  kernUpdateVelocityBruteForce << <fullBlocksPerGrid, blockSize >> > (numObjects, dev_pos, dev_vel1, dev_vel2);
+  checkCUDAErrorWithLine("kernUpdateVelocityBruteForce failed!");
+
+  kernUpdatePos << <fullBlocksPerGrid, blockSize >> > (numObjects, dt, dev_pos, dev_vel2);
+  checkCUDAErrorWithLine("kernUpdatePos failed!");
+
   // TODO-1.2 ping-pong the velocity buffers
+  std::swap(dev_vel1, dev_vel2);
 }
 
 void Boids::stepSimulationScatteredGrid(float dt) {
