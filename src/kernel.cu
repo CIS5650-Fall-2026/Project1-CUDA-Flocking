@@ -64,6 +64,9 @@ void checkCUDAError(const char *msg, int line = -1) {
 /*! Size of the starting area in simulation space. */
 #define scene_scale 100.0f
 
+#define GRID_CELL_WIDTH_MULTIPLIER 1.0f
+#define GRID_SEARCH_27 1
+
 /***********************************************
 * Kernel state (pointers are device pointers) *
 ***********************************************/
@@ -175,7 +178,7 @@ void Boids::initSimulation(int N) {
   checkCUDAErrorWithLine("kernGenerateRandomPosArray failed!");
 
   // LOOK-2.1 computing grid params
-  gridCellWidth = 2.0f * std::max(std::max(rule1Distance, rule2Distance), rule3Distance);
+  gridCellWidth = GRID_CELL_WIDTH_MULTIPLIER * std::max(std::max(rule1Distance, rule2Distance), rule3Distance);
   int halfSideCount = (int)(scene_scale / gridCellWidth) + 1;
   gridSideCount = 2 * halfSideCount;
 
@@ -485,23 +488,49 @@ __global__ void kernUpdateVelNeighborSearchScattered(
   int gridY = (int)gridPos.y;
   int gridZ = (int)gridPos.z;
 
-  // Side of the cell
+  // Search range
+  int xBegin;
+  int xEnd;
+  int yBegin;
+  int yEnd;
+  int zBegin;
+  int zEnd;
+
+#if GRID_SEARCH_27
+
+  xBegin = gridX - 1;
+  xEnd = gridX + 1;
+
+  yBegin = gridY - 1;
+  yEnd = gridY + 1;
+
+  zBegin = gridZ - 1;
+  zEnd = gridZ + 1;
+
+#else
+
   float centerX = gridMin.x + (gridX + 0.5f) * cellWidth;
   float centerY = gridMin.y + (gridY + 0.5f) * cellWidth;
   float centerZ = gridMin.z + (gridZ + 0.5f) * cellWidth;
 
-  int xBegin = selfPos.x < centerX ? gridX - 1 : gridX;
-  int xEnd = xBegin + 1;
+  xBegin = selfPos.x < centerX ? gridX - 1 : gridX;
+  xEnd = xBegin + 1;
+
+  yBegin = selfPos.y < centerY ? gridY - 1 : gridY;
+  yEnd = yBegin + 1;
+
+  zBegin = selfPos.z < centerZ ? gridZ - 1 : gridZ;
+  zEnd = zBegin + 1;
+
+#endif
+
+  // Clamp
   xBegin = imax(0, xBegin);
   xEnd = imin(gridResolution - 1, xEnd);
 
-  int yBegin = selfPos.y < centerY ? gridY - 1 : gridY;
-  int yEnd = yBegin + 1;
   yBegin = imax(0, yBegin);
   yEnd = imin(gridResolution - 1, yEnd);
 
-  int zBegin = selfPos.z < centerZ ? gridZ - 1 : gridZ;
-  int zEnd = zBegin + 1;
   zBegin = imax(0, zBegin);
   zEnd = imin(gridResolution - 1, zEnd);
 
@@ -610,23 +639,49 @@ __global__ void kernUpdateVelNeighborSearchCoherent(
   int gridY = (int)gridPos.y;
   int gridZ = (int)gridPos.z;
 
-  // Side of the cell
+  // Search range
+  int xBegin;
+  int xEnd;
+  int yBegin;
+  int yEnd;
+  int zBegin;
+  int zEnd;
+
+#if GRID_SEARCH_27
+
+  xBegin = gridX - 1;
+  xEnd = gridX + 1;
+
+  yBegin = gridY - 1;
+  yEnd = gridY + 1;
+
+  zBegin = gridZ - 1;
+  zEnd = gridZ + 1;
+
+#else
+
   float centerX = gridMin.x + (gridX + 0.5f) * cellWidth;
   float centerY = gridMin.y + (gridY + 0.5f) * cellWidth;
   float centerZ = gridMin.z + (gridZ + 0.5f) * cellWidth;
 
-  int xBegin = selfPos.x < centerX ? gridX - 1 : gridX;
-  int xEnd = xBegin + 1;
+  xBegin = selfPos.x < centerX ? gridX - 1 : gridX;
+  xEnd = xBegin + 1;
+
+  yBegin = selfPos.y < centerY ? gridY - 1 : gridY;
+  yEnd = yBegin + 1;
+
+  zBegin = selfPos.z < centerZ ? gridZ - 1 : gridZ;
+  zEnd = zBegin + 1;
+
+#endif
+
+  // Clamp
   xBegin = imax(0, xBegin);
   xEnd = imin(gridResolution - 1, xEnd);
 
-  int yBegin = selfPos.y < centerY ? gridY - 1 : gridY;
-  int yEnd = yBegin + 1;
   yBegin = imax(0, yBegin);
   yEnd = imin(gridResolution - 1, yEnd);
 
-  int zBegin = selfPos.z < centerZ ? gridZ - 1 : gridZ;
-  int zEnd = zBegin + 1;
   zBegin = imax(0, zBegin);
   zEnd = imin(gridResolution - 1, zEnd);
 
