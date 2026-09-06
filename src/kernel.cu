@@ -64,8 +64,8 @@ void checkCUDAError(const char *msg, int line = -1) {
 /*! Size of the starting area in simulation space. */
 #define scene_scale 100.0f
 
-#define GRID_CELL_WIDTH_MULTIPLIER 1.0f
-#define GRID_SEARCH_27 1
+#define GRID_CELL_WIDTH_MULTIPLIER 2.0f
+#define GRID_SEARCH_27 0
 
 /***********************************************
 * Kernel state (pointers are device pointers) *

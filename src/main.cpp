@@ -30,6 +30,23 @@
 const int N_FOR_VIS = 5000;
 const float DT = 0.2f;
 
+#define BENCHMARK 1
+
+#if BENCHMARK
+
+cudaEvent_t benchmarkStart;
+cudaEvent_t benchmarkStop;
+
+float benchmarkTotalMs = 0.0f;
+
+int benchmarkFrameCount = 0;
+int benchmarkWarmupCount = 0;
+
+const int BENCHMARK_WARMUP_FRAMES = 50;
+const int BENCHMARK_FRAMES = 100;
+
+#endif
+
 /**
 * C main function.
 */
@@ -38,6 +55,12 @@ int main(int argc, char* argv[]) {
 
   if (init(argc, argv)) {
     mainLoop();
+
+#if BENCHMARK
+    cudaEventDestroy(benchmarkStart);
+    cudaEventDestroy(benchmarkStop);
+#endif
+
     Boids::endSimulation();
     return 0;
   } else {
@@ -126,6 +149,11 @@ bool init(int argc, char **argv) {
 
   glEnable(GL_DEPTH_TEST);
 
+#if BENCHMARK
+  cudaEventCreate(&benchmarkStart);
+  cudaEventCreate(&benchmarkStop);
+#endif
+
   return true;
 }
 
@@ -204,6 +232,10 @@ void initShaders(GLuint * program) {
     cudaGLMapBufferObject((void**)&dptrVertPositions, boidVBO_positions);
     cudaGLMapBufferObject((void**)&dptrVertVelocities, boidVBO_velocities);
 
+#if BENCHMARK
+    cudaEventRecord(benchmarkStart);
+#endif
+
     // execute the kernel
     #if UNIFORM_GRID && COHERENT_GRID
     Boids::stepSimulationCoherentGrid(DT);
@@ -212,6 +244,33 @@ void initShaders(GLuint * program) {
     #else
     Boids::stepSimulationNaive(DT);
     #endif
+
+#if BENCHMARK
+    cudaEventRecord(benchmarkStop);
+    cudaEventSynchronize(benchmarkStop);
+
+    float elapsedMs = 0.0f;
+    cudaEventElapsedTime(&elapsedMs, benchmarkStart, benchmarkStop);
+
+    if (benchmarkWarmupCount < BENCHMARK_WARMUP_FRAMES) {
+        benchmarkWarmupCount++;
+    }
+    else {
+        benchmarkTotalMs += elapsedMs;
+        benchmarkFrameCount++;
+
+        if (benchmarkFrameCount == BENCHMARK_FRAMES) {
+            std::cout
+                << "Average simulation time: "
+                << benchmarkTotalMs / BENCHMARK_FRAMES
+                << " ms"
+                << std::endl;
+
+            benchmarkTotalMs = 0.0f;
+            benchmarkFrameCount = 0;
+        }
+    }
+#endif
 
     #if VISUALIZE
     Boids::copyBoidsToVBO(dptrVertPositions, dptrVertVelocities);
