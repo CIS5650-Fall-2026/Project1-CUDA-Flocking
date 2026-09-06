@@ -38,6 +38,12 @@ Let $R$ be the largest search radius used by the flocking rules.
 
 With cell width $2R$, each boid searches a group of 8 cells; with width $R$, it searches its own cell and the 26 surrounding cells.
 
+## Extra Credit: Grid-Looping Neighbor Search
+
+I implemented the optional grid-looping optimization. Instead of using separate, hard-coded loops for the 8-cell and 27-cell cases, the search range is computed dynamically. The kernel then loops only over the grid cells covered by that range. This makes the neighbor search more general and supports different cell widths without requiring a new traversal implementation for every configuration.
+
+This optimization is not guaranteed to improve performance. Because the search bounds and loop counts are determined at runtime, the compiler may not be able to optimize the loops as aggressively as it can for fixed, compile-time-known 8-cell or 27-cell traversals.
+
 ## Performance Analysis
 
 ### Measurement Method

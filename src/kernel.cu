@@ -64,7 +64,7 @@ void checkCUDAError(const char *msg, int line = -1) {
 /*! Size of the starting area in simulation space. */
 #define scene_scale 100.0f
 
-#define GRID_WIDTH_EQUALS_RADIUS 0
+#define GRID_CELL_WIDTH_MULTIPLIER 2.0f
 
 /***********************************************
 * Kernel state (pointers are device pointers) *
@@ -179,7 +179,7 @@ void Boids::initSimulation(int N) {
   checkCUDAErrorWithLine("kernGenerateRandomPosArray failed!");
 
   // LOOK-2.1 computing grid params
-  gridCellWidth = (GRID_WIDTH_EQUALS_RADIUS ? 1.0f : 2.0f) * std::max(std::max(rule1Distance, rule2Distance), rule3Distance);
+  gridCellWidth = GRID_CELL_WIDTH_MULTIPLIER * std::max(std::max(rule1Distance, rule2Distance), rule3Distance);
   int halfSideCount = (int)(scene_scale / gridCellWidth) + 1;
   gridSideCount = 2 * halfSideCount;
 
@@ -471,9 +471,6 @@ __global__ void kernUpdateVelNeighborSearchScattered(
   int particleId = particleArrayIndices[particleIndex];
   const auto& particlePos = pos[particleId];
 
-  glm::ivec3 gridIndex3D = glm::floor(
-    (particlePos - gridMin - glm::vec3(GRID_WIDTH_EQUALS_RADIUS ? 0.0f : cellWidth * 0.5f)) * inverseCellWidth);
-
   glm::vec3 rule1Vel(0.0f);
   glm::vec3 rule2Vel(0.0f);
   glm::vec3 rule3Vel(0.0f);
@@ -487,47 +484,55 @@ __global__ void kernUpdateVelNeighborSearchScattered(
   constexpr float rule1DistanceSquared = rule1Distance * rule1Distance;
   constexpr float rule2DistanceSquared = rule2Distance * rule2Distance;
   constexpr float rule3DistanceSquared = rule3Distance * rule3Distance;
+  constexpr float maxRuleDistance = rule1Distance > rule2Distance
+    ? rule1Distance > rule3Distance ? rule1Distance : rule3Distance
+    : rule2Distance > rule3Distance ? rule2Distance : rule3Distance;
 
-  for (int i = 0; i < (GRID_WIDTH_EQUALS_RADIUS ? 27 : 8); i++)
-  {
-#if GRID_WIDTH_EQUALS_RADIUS
-    glm::ivec3 curGridIndex3D = gridIndex3D + glm::ivec3(i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1);
-#else
-    glm::ivec3 curGridIndex3D = gridIndex3D + glm::ivec3(i & 1, i >> 1 & 1, i >> 2 & 1);
-#endif
-    if (curGridIndex3D.x < 0 || curGridIndex3D.x >= gridResolution ||
-      curGridIndex3D.y < 0 || curGridIndex3D.y >= gridResolution ||
-      curGridIndex3D.z < 0 || curGridIndex3D.z >= gridResolution) {
-      continue;
-    }
-    
-    int curGridIndex = gridIndex3Dto1D(curGridIndex3D.x, curGridIndex3D.y, curGridIndex3D.z, gridResolution);
+  glm::ivec3 minCell = glm::clamp(glm::ivec3(
+    glm::floor((particlePos - glm::vec3(maxRuleDistance) - gridMin) * inverseCellWidth)),
+    glm::ivec3(0), glm::ivec3(gridResolution - 1));
 
-    for (int j = gridCellStartIndices[curGridIndex]; j < gridCellEndIndices[curGridIndex]; j++)
-    {
-      int curParticleId = particleArrayIndices[j];
-      const auto& curPos = pos[curParticleId];
+  glm::ivec3 maxCell = glm::clamp(glm::ivec3(
+    glm::floor((particlePos + glm::vec3(maxRuleDistance) - gridMin) * inverseCellWidth)),
+    glm::ivec3(0), glm::ivec3(gridResolution - 1));
 
-      if (curParticleId == particleId) continue;
+  for (int z = minCell.z; z <= maxCell.z; ++z) {
+    for (int y = minCell.y; y <= maxCell.y; ++y) {
+      for (int x = minCell.x; x <= maxCell.x; ++x) {
+        int curGridIndex = gridIndex3Dto1D(x, y, z, gridResolution);
 
-      const glm::vec3 offset = particlePos - curPos;
-      const float offsetDot = glm::dot(offset, offset);
+        int start = gridCellStartIndices[curGridIndex];
 
-      if (offsetDot < rule1DistanceSquared)
-      {
-        perceivedCenter += curPos;
-        rule1NeighBorCount++;
-      }
+        if (start == -1) continue;
 
-      if (offsetDot < rule2DistanceSquared)
-      {
-        rule2Vel -= curPos - particlePos;
-      }
+        int end = gridCellEndIndices[curGridIndex];
 
-      if (offsetDot < rule3DistanceSquared)
-      {
-        percievedVel += vel1[curParticleId];
-        rule3NeighBorCount++;
+        for (int j = start; j < end; ++j) {
+          int curParticleId = particleArrayIndices[j];
+          const auto& curPos = pos[curParticleId];
+
+          if (curParticleId == particleId) continue;
+
+          const glm::vec3 offset = particlePos - curPos;
+          const float offsetDot = glm::dot(offset, offset);
+
+          if (offsetDot < rule1DistanceSquared)
+          {
+            perceivedCenter += curPos;
+            rule1NeighBorCount++;
+          }
+
+          if (offsetDot < rule2DistanceSquared)
+          {
+            rule2Vel -= curPos - particlePos;
+          }
+
+          if (offsetDot < rule3DistanceSquared)
+          {
+            percievedVel += vel1[curParticleId];
+            rule3NeighBorCount++;
+          }
+        }
       }
     }
   }
@@ -559,8 +564,8 @@ __global__ void kernUpdateVelNeighborSearchScattered(
 __global__ void kernUpdateVelNeighborSearchCoherent(
   int N, int gridResolution, glm::vec3 gridMin,
   float inverseCellWidth, float cellWidth,
-  int *gridCellStartIndices, int *gridCellEndIndices,
-  glm::vec3 *pos, glm::vec3 *vel1, glm::vec3 *vel2) {
+  int* gridCellStartIndices, int* gridCellEndIndices,
+  glm::vec3* pos, glm::vec3* vel1, glm::vec3* vel2) {
   // TODO-2.3 - This should be very similar to kernUpdateVelNeighborSearchScattered,
   // except with one less level of indirection.
   // This should expect gridCellStartIndices and gridCellEndIndices to refer
@@ -582,9 +587,6 @@ __global__ void kernUpdateVelNeighborSearchCoherent(
 
   const auto& particlePos = pos[particleIndex];
 
-	glm::ivec3 gridIndex3D = glm::floor(
-		(particlePos - gridMin - glm::vec3(GRID_WIDTH_EQUALS_RADIUS ? 0.0f : cellWidth * 0.5f)) * inverseCellWidth);
-
   glm::vec3 rule1Vel(0.0f);
   glm::vec3 rule2Vel(0.0f);
   glm::vec3 rule3Vel(0.0f);
@@ -598,46 +600,54 @@ __global__ void kernUpdateVelNeighborSearchCoherent(
   constexpr float rule1DistanceSquared = rule1Distance * rule1Distance;
   constexpr float rule2DistanceSquared = rule2Distance * rule2Distance;
   constexpr float rule3DistanceSquared = rule3Distance * rule3Distance;
+  constexpr float maxRuleDistance = rule1Distance > rule2Distance
+    ? rule1Distance > rule3Distance ? rule1Distance : rule3Distance
+    : rule2Distance > rule3Distance ? rule2Distance : rule3Distance;
 
-  for (int i = 0; i < (GRID_WIDTH_EQUALS_RADIUS ? 27 : 8); i++)
-  {
-#if GRID_WIDTH_EQUALS_RADIUS
-		glm::ivec3 curGridIndex3D = gridIndex3D + glm::ivec3(i % 3 - 1, i / 3 % 3 - 1, i / 9 - 1);
-#else
-		glm::ivec3 curGridIndex3D = gridIndex3D + glm::ivec3(i & 1, i >> 1 & 1, i >> 2 & 1);
-#endif
-		if (curGridIndex3D.x < 0 || curGridIndex3D.x >= gridResolution ||
-			curGridIndex3D.y < 0 || curGridIndex3D.y >= gridResolution ||
-			curGridIndex3D.z < 0 || curGridIndex3D.z >= gridResolution) {
-			continue;
-		}
+  glm::ivec3 minCell = glm::clamp(glm::ivec3(
+    glm::floor((particlePos - glm::vec3(maxRuleDistance) - gridMin) * inverseCellWidth)),
+    glm::ivec3(0), glm::ivec3(gridResolution - 1));
 
-    int curGridIndex = gridIndex3Dto1D(curGridIndex3D.x, curGridIndex3D.y, curGridIndex3D.z, gridResolution);
+  glm::ivec3 maxCell = glm::clamp(glm::ivec3(
+    glm::floor((particlePos + glm::vec3(maxRuleDistance) - gridMin) * inverseCellWidth)),
+    glm::ivec3(0), glm::ivec3(gridResolution - 1));
 
-    for (int j = gridCellStartIndices[curGridIndex]; j < gridCellEndIndices[curGridIndex]; j++)
-    {
-      const auto& curPos = pos[j];
+  for (int z = minCell.z; z <= maxCell.z; ++z) {
+    for (int y = minCell.y; y <= maxCell.y; ++y) {
+      for (int x = minCell.x; x <= maxCell.x; ++x) {
+        int curGridIndex = gridIndex3Dto1D(x, y, z, gridResolution);
 
-      if (j == particleIndex) continue;
+        int start = gridCellStartIndices[curGridIndex];
 
-      const glm::vec3 offset = particlePos - curPos;
-      const float offsetDot = glm::dot(offset, offset);
+        if (start == -1) continue;
 
-      if (offsetDot < rule1DistanceSquared)
-      {
-        perceivedCenter += curPos;
-        rule1NeighBorCount++;
-      }
+        int end = gridCellEndIndices[curGridIndex];
 
-      if (offsetDot < rule2DistanceSquared)
-      {
-        rule2Vel -= curPos - particlePos;
-      }
+        for (int j = start; j < end; ++j) {
+          const auto& curPos = pos[j];
 
-      if (offsetDot < rule3DistanceSquared)
-      {
-        percievedVel += vel1[j];
-        rule3NeighBorCount++;
+          if (j == particleIndex) continue;
+
+          const glm::vec3 offset = particlePos - curPos;
+          const float offsetDot = glm::dot(offset, offset);
+
+          if (offsetDot < rule1DistanceSquared)
+          {
+            perceivedCenter += curPos;
+            rule1NeighBorCount++;
+          }
+
+          if (offsetDot < rule2DistanceSquared)
+          {
+            rule2Vel -= curPos - particlePos;
+          }
+
+          if (offsetDot < rule3DistanceSquared)
+          {
+            percievedVel += vel1[j];
+            rule3NeighBorCount++;
+          }
+        }
       }
     }
   }
