@@ -1,0 +1,15 @@
+{
+  "version": 3,
+  "configurePresets": [{
+    "name": "windows-vs2022",
+    "generator": "Visual Studio 17 2022",
+    "binaryDir": "${sourceDir}/build",
+    "architecture": "x64",
+    "toolset": "cuda=13.0"
+  }],
+  "buildPresets": [
+    {"name":"release","configurePreset":"windows-vs2022","configuration":"Release"},
+    {"name":"debug","configurePreset":"windows-vs2022","configuration":"Debug"}
+  ],
+  "testPresets": [{"name":"release","configurePreset":"windows-vs2022","configuration":"Release","output":{"outputOnFailure":true}}]
+}

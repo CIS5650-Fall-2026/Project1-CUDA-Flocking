@@ -90,3 +90,12 @@ add_custom_command(
         ${CMAKE_SOURCE_DIR}/shaders
         ${CMAKE_BINARY_DIR}/shaders
     )
+
+# Keep nvcc temporary files away from Windows user paths containing spaces.
+if(MSVC)
+    set_target_properties(${CMAKE_PROJECT_NAME} PROPERTIES VS_USER_PROPS "${CMAKE_CURRENT_SOURCE_DIR}/cuda-temp.props")
+endif()
+include(CTest)
+if(BUILD_TESTING)
+    add_test(NAME boids_correctness COMMAND $<TARGET_FILE:${CMAKE_PROJECT_NAME}> --test)
+endif()
