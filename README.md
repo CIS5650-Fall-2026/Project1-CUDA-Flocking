@@ -52,6 +52,7 @@ Three implementations are included for performance comparison:
 * Naive O(N²) neighbor search
 * Scattered uniform grid
 * Coherent uniform grid
+
 The naive version has every boid check every other boid, applying the three Reynolds rules
 with per-rule neighborhood distances and a speed clamp.
 The scattered uniform grid labels each boid with a cell index, sorts the boids by cell with
