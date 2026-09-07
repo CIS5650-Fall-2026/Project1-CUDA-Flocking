@@ -1,9 +1,10 @@
 **University of Pennsylvania, CIS 5650: GPU Programming and Architecture,
 Project 1 - Flocking**
 
-* (TODO) YOUR NAME HERE
-  * (TODO) [LinkedIn](), [personal website](), [twitter](), etc.
-* Tested on: (TODO) Windows 22, i7-2222 @ 2.22GHz 22GB, GTX 222 222MB (Moore 2222 Lab)
+* Sau Lok Li
+* Tested on: Windows 11, AMD Ryzen 9 270 32GB, NVIDIA GeForce RTX 5070 Laptop 8GB (Personal Laptop)
+
+![CUDA GL Check](images/boid_sim11.png)
 
 ### (TODO: Your README)
 
