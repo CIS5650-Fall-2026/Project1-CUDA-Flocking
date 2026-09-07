@@ -28,7 +28,7 @@ const float zFar = 10.0f;
 // LOOK-1.2: for high DPI displays, you may want to double these settings.
 int width = 1280;
 int height = 720;
-int pointSize = 2;
+int pointSize = 4;
 
 // For camera controls
 bool leftMousePressed = false;
@@ -60,7 +60,7 @@ void keyCallback(GLFWwindow* window, int key, int scancode, int action, int mods
 void mouseButtonCallback(GLFWwindow* window, int button, int action, int mods);
 void mousePositionCallback(GLFWwindow* window, double xpos, double ypos);
 void updateCamera();
-void runCUDA();
+float runCUDA();
 
 //====================================
 // Setup/init Stuff
