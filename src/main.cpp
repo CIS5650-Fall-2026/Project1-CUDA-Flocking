@@ -23,11 +23,11 @@
 
 // LOOK-2.1 LOOK-2.3 - toggles for UNIFORM_GRID and COHERENT_GRID
 #define VISUALIZE 1
-#define UNIFORM_GRID 0
-#define COHERENT_GRID 0
+#define UNIFORM_GRID 1
+#define COHERENT_GRID 1
 
 // LOOK-1.2 - change this to adjust particle count in the simulation
-const int N_FOR_VIS = 5000;
+const int N_FOR_VIS = 15000;
 const float DT = 0.2f;
 
 /**
@@ -35,7 +35,6 @@ const float DT = 0.2f;
 */
 int main(int argc, char* argv[]) {
   projectName = "5650 CUDA Intro: Boids";
-
   if (init(argc, argv)) {
     mainLoop();
     Boids::endSimulation();
@@ -205,13 +204,15 @@ void initShaders(GLuint * program) {
     cudaGLMapBufferObject((void**)&dptrVertVelocities, boidVBO_velocities);
 
     // execute the kernel
-    #if UNIFORM_GRID && COHERENT_GRID
-    Boids::stepSimulationCoherentGrid(DT);
-    #elif UNIFORM_GRID
-    Boids::stepSimulationScatteredGrid(DT);
-    #else
-    Boids::stepSimulationNaive(DT);
-    #endif
+    if (UNIFORM_GRID && COHERENT_GRID) {
+      Boids::stepSimulationCoherentGrid(DT);
+    }
+    else if (UNIFORM_GRID) {
+      Boids::stepSimulationScatteredGrid(DT);
+    }
+    else {
+      Boids::stepSimulationNaive(DT);
+    }
 
     #if VISUALIZE
     Boids::copyBoidsToVBO(dptrVertPositions, dptrVertVelocities);
