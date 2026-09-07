@@ -82,6 +82,8 @@ glm::vec3 *dev_vel2;
 
 // LOOK-2.1 - these are NOT allocated for you. You'll have to set up the thrust
 // pointers on your own too.
+glm::vec3* dev_posCoherent = nullptr;
+glm::vec3* dev_velCoherent = nullptr;
 
 // For efficient sorting and the uniform grid. These should always be parallel.
 int *dev_particleArrayIndices; // What index in dev_pos and dev_velX represents this particle?
@@ -95,6 +97,17 @@ int *dev_gridCellEndIndices;   // to this cell?
 
 // TODO-2.3 - consider what additional buffers you might need to reshuffle
 // the position and velocity data to be coherent within cells.
+__global__ void kernReorderData(int N, const int* particleArrayIndices,
+    const glm::vec3* pos, const glm::vec3* vel,
+    glm::vec3* posCoherent, glm::vec3* velCoherent) {
+    int index = threadIdx.x + (blockIdx.x * blockDim.x);
+    if (index >= N) return;
+
+    // particleArrayIndices[index] maps the contiguous sorted slot to the original boid index
+    int originalIdx = particleArrayIndices[index];
+    posCoherent[index] = pos[originalIdx];
+    velCoherent[index] = vel[originalIdx];
+}
 
 // LOOK-2.1 - Grid parameters based on simulation parameters.
 // These are automatically computed for you in Boids::initSimulation
@@ -186,6 +199,28 @@ void Boids::initSimulation(int N) {
   gridMinimum.z -= halfGridWidth;
 
   // TODO-2.1 TODO-2.3 - Allocate additional buffers here.
+  cudaMalloc((void**)&dev_particleArrayIndices, N * sizeof(int));
+  checkCUDAErrorWithLine("cudaMalloc dev_particleArrayIndices failed!");
+
+  cudaMalloc((void**)&dev_particleGridIndices, N * sizeof(int));
+  checkCUDAErrorWithLine("cudaMalloc dev_particleGridIndices failed!");
+
+  cudaMalloc((void**)&dev_gridCellStartIndices, gridCellCount * sizeof(int));
+  checkCUDAErrorWithLine("cudaMalloc dev_gridCellStartIndices failed!");
+
+  cudaMalloc((void**)&dev_gridCellEndIndices, gridCellCount * sizeof(int));
+  checkCUDAErrorWithLine("cudaMalloc dev_gridCellEndIndices failed!");
+
+  cudaMalloc((void**)&dev_posCoherent, N * sizeof(glm::vec3));
+  checkCUDAErrorWithLine("cudaMalloc dev_posCoherent failed!");
+
+  cudaMalloc((void**)&dev_velCoherent, N * sizeof(glm::vec3));
+  checkCUDAErrorWithLine("cudaMalloc dev_velCoherent failed!");
+
+  // Wrap device pointers for Thrust
+  dev_thrust_particleArrayIndices = thrust::device_ptr<int>(dev_particleArrayIndices);
+  dev_thrust_particleGridIndices = thrust::device_ptr<int>(dev_particleGridIndices);
+
   cudaDeviceSynchronize();
 }
 
@@ -262,6 +297,62 @@ __global__ void kernUpdateVelocityBruteForce(int N, glm::vec3 *pos,
   // Compute a new velocity based on pos and vel1
   // Clamp the speed
   // Record the new velocity into vel2. Question: why NOT vel1?
+    int index = threadIdx.x + (blockIdx.x * blockDim.x);
+    if (index >= N) {
+        return;
+    }
+
+    glm::vec3 boidPos = pos[index];
+    glm::vec3 perceived_center(0.0f);
+    glm::vec3 c(0.0f);
+    glm::vec3 perceived_velocity(0.0f);
+
+    int rule1Neighbors = 0;
+    int rule3Neighbors = 0;
+
+    for (int i = 0; i < N; ++i) {
+        if (i == index) continue;
+
+        float dist = glm::distance(pos[i], boidPos);
+
+        // Rule 1: Cohesion
+        if (dist < rule1Distance) {
+            perceived_center += pos[i];
+            rule1Neighbors++;
+        }
+        // Rule 2: Separation
+        if (dist < rule2Distance) {
+            c -= (pos[i] - boidPos);
+        }
+        // Rule 3: Alignment (per CIS 5650 spec without self-subtraction)
+        if (dist < rule3Distance) {
+            perceived_velocity += vel1[i];
+            rule3Neighbors++;
+        }
+    }
+
+    glm::vec3 v1(0.0f);
+    if (rule1Neighbors > 0) {
+        perceived_center /= static_cast<float>(rule1Neighbors);
+        v1 = (perceived_center - boidPos) * rule1Scale;
+    }
+
+    glm::vec3 v2 = c * rule2Scale;
+
+    glm::vec3 v3(0.0f);
+    if (rule3Neighbors > 0) {
+        perceived_velocity /= static_cast<float>(rule3Neighbors);
+        v3 = perceived_velocity * rule3Scale;
+    }
+
+    glm::vec3 newVel = vel1[index] + v1 + v2 + v3;
+
+    // Speed clamping
+    if (glm::length(newVel) > maxSpeed) {
+        newVel = glm::normalize(newVel) * maxSpeed;
+    }
+
+    vel2[index] = newVel;
 }
 
 /**
@@ -299,6 +390,10 @@ __device__ int gridIndex3Dto1D(int x, int y, int z, int gridResolution) {
   return x + y * gridResolution + z * gridResolution * gridResolution;
 }
 
+__device__ glm::ivec3 posToGridCell(glm::vec3 pos, glm::vec3 gridMin, float inverseCellWidth) {
+    return glm::ivec3(glm::floor((pos - gridMin) * inverseCellWidth));
+}
+
 __global__ void kernComputeIndices(int N, int gridResolution,
   glm::vec3 gridMin, float inverseCellWidth,
   glm::vec3 *pos, int *indices, int *gridIndices) {
@@ -306,6 +401,12 @@ __global__ void kernComputeIndices(int N, int gridResolution,
     // - Label each boid with the index of its grid cell.
     // - Set up a parallel array of integer indices as pointers to the actual
     //   boid data in pos and vel1/vel2
+    int index = threadIdx.x + (blockIdx.x * blockDim.x);
+    if (index >= N) return;
+
+    indices[index] = index;
+    glm::ivec3 gridCell = posToGridCell(pos[index], gridMin, inverseCellWidth);
+    gridIndices[index] = gridIndex3Dto1D(gridCell.x, gridCell.y, gridCell.z, gridResolution);
 }
 
 // LOOK-2.1 Consider how this could be useful for indicating that a cell
@@ -323,6 +424,25 @@ __global__ void kernIdentifyCellStartEnd(int N, int *particleGridIndices,
   // Identify the start point of each cell in the gridIndices array.
   // This is basically a parallel unrolling of a loop that goes
   // "this index doesn't match the one before it, must be a new cell!"
+    int index = threadIdx.x + (blockIdx.x * blockDim.x);
+    if (index >= N) return;
+
+    int currentGrid = particleGridIndices[index];
+
+    if (index == 0) {
+        gridCellStartIndices[currentGrid] = 0;
+    }
+    else {
+        int prevGrid = particleGridIndices[index - 1];
+        if (currentGrid != prevGrid) {
+            gridCellStartIndices[currentGrid] = index;
+            gridCellEndIndices[prevGrid] = index;
+        }
+    }
+
+    if (index == N - 1) {
+        gridCellEndIndices[currentGrid] = N;
+    }
 }
 
 __global__ void kernUpdateVelNeighborSearchScattered(
@@ -339,6 +459,90 @@ __global__ void kernUpdateVelNeighborSearchScattered(
   // - Access each boid in the cell and compute velocity change from
   //   the boids rules, if this boid is within the neighborhood distance.
   // - Clamp the speed change before putting the new speed in vel2
+    int index = threadIdx.x + (blockIdx.x * blockDim.x);
+    if (index >= N) return;
+
+    glm::vec3 boidPos = pos[index];
+    glm::ivec3 gridCell = posToGridCell(boidPos, gridMin, inverseCellWidth);
+
+    // Determine octant offset to identify the 8 neighboring cells (cellSize = 2 * maxDistance)
+    glm::vec3 cellCenter = (glm::vec3(gridCell) + 0.5f) * (1.0f / inverseCellWidth) + gridMin;
+    glm::ivec3 octantOffset = glm::ivec3(
+        boidPos.x >= cellCenter.x ? 1 : -1,
+        boidPos.y >= cellCenter.y ? 1 : -1,
+        boidPos.z >= cellCenter.z ? 1 : -1
+    );
+
+    glm::vec3 perceived_center(0.0f);
+    glm::vec3 c(0.0f);
+    glm::vec3 perceived_velocity(0.0f);
+
+    int rule1Neighbors = 0;
+    int rule3Neighbors = 0;
+
+    // Search 8 neighboring cells in 3D
+    for (int z = 0; z <= 1; ++z) {
+        int cz = gridCell.z + z * octantOffset.z;
+        if (cz < 0 || cz >= gridResolution) continue;
+
+        for (int y = 0; y <= 1; ++y) {
+            int cy = gridCell.y + y * octantOffset.y;
+            if (cy < 0 || cy >= gridResolution) continue;
+
+            for (int x = 0; x <= 1; ++x) {
+                int cx = gridCell.x + x * octantOffset.x;
+                if (cx < 0 || cx >= gridResolution) continue;
+
+                int cellIdx = gridIndex3Dto1D(cx, cy, cz, gridResolution);
+                int start = gridCellStartIndices[cellIdx];
+                int end = gridCellEndIndices[cellIdx];
+
+                if (start == -1) continue; // Empty cell
+
+                // Iterate over boids in this cell
+                for (int i = start; i < end; ++i) {
+                    int neighborBoidIdx = particleArrayIndices[i];
+                    if (neighborBoidIdx == index) continue;
+
+                    glm::vec3 neighborPos = pos[neighborBoidIdx];
+                    float dist = glm::distance(neighborPos, boidPos);
+
+                    if (dist < rule1Distance) {
+                        perceived_center += neighborPos;
+                        rule1Neighbors++;
+                    }
+                    if (dist < rule2Distance) {
+                        c -= (neighborPos - boidPos);
+                    }
+                    if (dist < rule3Distance) {
+                        perceived_velocity += vel1[neighborBoidIdx];
+                        rule3Neighbors++;
+                    }
+                }
+            }
+        }
+    }
+
+    glm::vec3 v1(0.0f);
+    if (rule1Neighbors > 0) {
+        perceived_center /= static_cast<float>(rule1Neighbors);
+        v1 = (perceived_center - boidPos) * rule1Scale;
+    }
+
+    glm::vec3 v2 = c * rule2Scale;
+
+    glm::vec3 v3(0.0f);
+    if (rule3Neighbors > 0) {
+        perceived_velocity /= static_cast<float>(rule3Neighbors);
+        v3 = perceived_velocity * rule3Scale;
+    }
+
+    glm::vec3 newVel = vel1[index] + v1 + v2 + v3;
+    if (glm::length(newVel) > maxSpeed) {
+        newVel = glm::normalize(newVel) * maxSpeed;
+    }
+
+    vel2[index] = newVel;
 }
 
 __global__ void kernUpdateVelNeighborSearchCoherent(
@@ -358,6 +562,88 @@ __global__ void kernUpdateVelNeighborSearchCoherent(
   // - Access each boid in the cell and compute velocity change from
   //   the boids rules, if this boid is within the neighborhood distance.
   // - Clamp the speed change before putting the new speed in vel2
+// Use kernel parameter 'pos' instead of 'posCoherent'
+    int index = threadIdx.x + (blockIdx.x * blockDim.x);
+    if (index >= N) return;
+
+    glm::vec3 boidPos = pos[index];
+    glm::ivec3 gridCell = posToGridCell(boidPos, gridMin, inverseCellWidth);
+
+    glm::vec3 cellCenter = (glm::vec3(gridCell) + 0.5f) * (1.0f / inverseCellWidth) + gridMin;
+    glm::ivec3 octantOffset = glm::ivec3(
+        boidPos.x >= cellCenter.x ? 1 : -1,
+        boidPos.y >= cellCenter.y ? 1 : -1,
+        boidPos.z >= cellCenter.z ? 1 : -1
+    );
+
+    glm::vec3 perceived_center(0.0f);
+    glm::vec3 c(0.0f);
+    glm::vec3 perceived_velocity(0.0f);
+
+    int rule1Neighbors = 0;
+    int rule3Neighbors = 0;
+
+    for (int z = 0; z <= 1; ++z) {
+        int cz = gridCell.z + z * octantOffset.z;
+        if (cz < 0 || cz >= gridResolution) continue;
+
+        for (int y = 0; y <= 1; ++y) {
+            int cy = gridCell.y + y * octantOffset.y;
+            if (cy < 0 || cy >= gridResolution) continue;
+
+            for (int x = 0; x <= 1; ++x) {
+                int cx = gridCell.x + x * octantOffset.x;
+                if (cx < 0 || cx >= gridResolution) continue;
+
+                int cellIdx = gridIndex3Dto1D(cx, cy, cz, gridResolution);
+                int start = gridCellStartIndices[cellIdx];
+                int end = gridCellEndIndices[cellIdx];
+
+                if (start == -1) continue;
+
+                for (int i = start; i < end; ++i) {
+                    if (i == index) continue;
+
+                    // Use kernel parameters 'pos' and 'vel1'
+                    glm::vec3 neighborPos = pos[i];
+                    float dist = glm::distance(neighborPos, boidPos);
+
+                    if (dist < rule1Distance) {
+                        perceived_center += neighborPos;
+                        rule1Neighbors++;
+                    }
+                    if (dist < rule2Distance) {
+                        c -= (neighborPos - boidPos);
+                    }
+                    if (dist < rule3Distance) {
+                        perceived_velocity += vel1[i];
+                        rule3Neighbors++;
+                    }
+                }
+            }
+        }
+    }
+
+    glm::vec3 v1(0.0f);
+    if (rule1Neighbors > 0) {
+        perceived_center /= static_cast<float>(rule1Neighbors);
+        v1 = (perceived_center - boidPos) * rule1Scale;
+    }
+
+    glm::vec3 v2 = c * rule2Scale;
+
+    glm::vec3 v3(0.0f);
+    if (rule3Neighbors > 0) {
+        perceived_velocity /= static_cast<float>(rule3Neighbors);
+        v3 = perceived_velocity * rule3Scale;
+    }
+
+    glm::vec3 newVel = vel1[index] + v1 + v2 + v3;
+    if (glm::length(newVel) > maxSpeed) {
+        newVel = glm::normalize(newVel) * maxSpeed;
+    }
+
+    vel2[index] = newVel;
 }
 
 /**
@@ -366,6 +652,18 @@ __global__ void kernUpdateVelNeighborSearchCoherent(
 void Boids::stepSimulationNaive(float dt) {
   // TODO-1.2 - use the kernels you wrote to step the simulation forward in time.
   // TODO-1.2 ping-pong the velocity buffers
+    dim3 fullBlocksPerGrid((numObjects + blockSize - 1) / blockSize);
+
+    // 1. Compute velocity updates into dev_vel2 based on current dev_pos and dev_vel1
+    kernUpdateVelocityBruteForce << <fullBlocksPerGrid, blockSize >> > (numObjects, dev_pos, dev_vel1, dev_vel2);
+    checkCUDAErrorWithLine("kernUpdateVelocityBruteForce failed!");
+
+    // 2. Update positions using new velocities
+    kernUpdatePos <<<fullBlocksPerGrid, blockSize>>> (numObjects, dt, dev_pos, dev_vel2);
+    checkCUDAErrorWithLine("kernUpdatePos failed!");
+
+    // 3. Ping-pong velocity buffers
+    std::swap(dev_vel1, dev_vel2);
 }
 
 void Boids::stepSimulationScatteredGrid(float dt) {
@@ -381,6 +679,43 @@ void Boids::stepSimulationScatteredGrid(float dt) {
   // - Perform velocity updates using neighbor search
   // - Update positions
   // - Ping-pong buffers as needed
+    // 1. Compute cell indices and default array indices
+    dim3 blocksPerGridBoids((numObjects + blockSize - 1) / blockSize);
+    dim3 blocksPerGridCells((gridCellCount + blockSize - 1) / blockSize);
+
+    // 1. Compute cell indices (pass gridSideCount BEFORE gridMinimum/gridInverseCellWidth)
+    kernComputeIndices << <blocksPerGridBoids, blockSize >> > (
+        numObjects, gridSideCount, gridMinimum, gridInverseCellWidth,
+        dev_pos, dev_particleArrayIndices, dev_particleGridIndices);
+    checkCUDAErrorWithLine("kernComputeIndices failed!");
+
+    // 2. Sort particle keys and values using Thrust
+    thrust::sort_by_key(
+        dev_thrust_particleGridIndices,
+        dev_thrust_particleGridIndices + numObjects,
+        dev_thrust_particleArrayIndices);
+
+    // 3. Reset cell start and end buffers
+    kernResetIntBuffer << <blocksPerGridCells, blockSize >> > (gridCellCount, dev_gridCellStartIndices, -1);
+    kernResetIntBuffer << <blocksPerGridCells, blockSize >> > (gridCellCount, dev_gridCellEndIndices, -1);
+
+    // 4. Identify cell start and end boundaries
+    kernIdentifyCellStartEnd << <blocksPerGridBoids, blockSize >> > (
+        numObjects, dev_particleGridIndices, dev_gridCellStartIndices, dev_gridCellEndIndices);
+    checkCUDAErrorWithLine("kernIdentifyCellStartEnd failed!");
+
+    // 5. Update velocities using scattered grid (match signature types)
+    kernUpdateVelNeighborSearchScattered << <blocksPerGridBoids, blockSize >> > (
+        numObjects, gridSideCount, gridMinimum, gridInverseCellWidth, gridCellWidth,
+        dev_gridCellStartIndices, dev_gridCellEndIndices, dev_particleArrayIndices,
+        dev_pos, dev_vel1, dev_vel2);
+    checkCUDAErrorWithLine("kernUpdateVelNeighborSearchScattered failed!");
+
+    // 6. Update positions and swap velocity pointers
+    kernUpdatePos << <blocksPerGridBoids, blockSize >> > (numObjects, dt, dev_pos, dev_vel2);
+    checkCUDAErrorWithLine("kernUpdatePos failed!");
+
+    std::swap(dev_vel1, dev_vel2);
 }
 
 void Boids::stepSimulationCoherentGrid(float dt) {
@@ -399,6 +734,49 @@ void Boids::stepSimulationCoherentGrid(float dt) {
   // - Perform velocity updates using neighbor search
   // - Update positions
   // - Ping-pong buffers as needed. THIS MAY BE DIFFERENT FROM BEFORE.
+    dim3 blocksPerGridBoids((numObjects + blockSize - 1) / blockSize);
+    dim3 blocksPerGridCells((gridCellCount + blockSize - 1) / blockSize);
+
+    // 1. Compute grid indices (Pass gridSideCount for gridResolution)
+    kernComputeIndices << <blocksPerGridBoids, blockSize >> > (
+        numObjects, gridSideCount, gridMinimum, gridInverseCellWidth,
+        dev_pos, dev_particleArrayIndices, dev_particleGridIndices);
+    checkCUDAErrorWithLine("kernComputeIndices failed!");
+
+    // 2. Sort particle grid keys and array indices
+    thrust::sort_by_key(
+        dev_thrust_particleGridIndices,
+        dev_thrust_particleGridIndices + numObjects,
+        dev_thrust_particleArrayIndices);
+
+    // 3. Reset cell boundaries
+    kernResetIntBuffer << <blocksPerGridCells, blockSize >> > (gridCellCount, dev_gridCellStartIndices, -1);
+    kernResetIntBuffer << <blocksPerGridCells, blockSize >> > (gridCellCount, dev_gridCellEndIndices, -1);
+
+    // 4. Identify grid cell start and end offsets
+    kernIdentifyCellStartEnd << <blocksPerGridBoids, blockSize >> > (
+        numObjects, dev_particleGridIndices, dev_gridCellStartIndices, dev_gridCellEndIndices);
+    checkCUDAErrorWithLine("kernIdentifyCellStartEnd failed!");
+
+    // 5. Copy data into contiguous dev_posCoherent and dev_velCoherent buffers
+    kernReorderData << <blocksPerGridBoids, blockSize >> > (
+        numObjects, dev_particleArrayIndices, dev_pos, dev_vel1, dev_posCoherent, dev_velCoherent);
+    checkCUDAErrorWithLine("kernReorderData failed!");
+
+    // 6. Execute velocity updates (Correct parameter order matching function signature)
+    kernUpdateVelNeighborSearchCoherent << <blocksPerGridBoids, blockSize >> > (
+        numObjects, gridSideCount, gridMinimum, gridInverseCellWidth, gridCellWidth,
+        dev_gridCellStartIndices, dev_gridCellEndIndices,
+        dev_posCoherent, dev_velCoherent, dev_vel2);
+    checkCUDAErrorWithLine("kernUpdateVelNeighborSearchCoherent failed!");
+
+    // 7. Update positions using dev_posCoherent
+    kernUpdatePos << <blocksPerGridBoids, blockSize >> > (numObjects, dt, dev_posCoherent, dev_vel2);
+    checkCUDAErrorWithLine("kernUpdatePos failed!");
+
+    // 8. Swap dev_pos with dev_posCoherent so dev_pos retains updated coherent positions
+    std::swap(dev_pos, dev_posCoherent);
+    std::swap(dev_vel1, dev_vel2);
 }
 
 void Boids::endSimulation() {
@@ -407,6 +785,15 @@ void Boids::endSimulation() {
   cudaFree(dev_pos);
 
   // TODO-2.1 TODO-2.3 - Free any additional buffers here.
+  // Free 2.1 buffers
+  cudaFree(dev_particleArrayIndices);
+  cudaFree(dev_particleGridIndices);
+  cudaFree(dev_gridCellStartIndices);
+  cudaFree(dev_gridCellEndIndices);
+
+  // Free 2.3 buffers
+  cudaFree(dev_posCoherent);
+  cudaFree(dev_velCoherent);
 }
 
 void Boids::unitTest() {
