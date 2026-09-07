@@ -64,7 +64,6 @@ void checkCUDAError(const char *msg, int line = -1) {
 /*! Size of the starting area in simulation space. */
 #define scene_scale 100.0f
 
-#define GRID_CELL_WIDTH_MULTIPLIER 2.0f
 #define GRID_SEARCH_27 0
 
 /***********************************************
@@ -178,7 +177,11 @@ void Boids::initSimulation(int N) {
   checkCUDAErrorWithLine("kernGenerateRandomPosArray failed!");
 
   // LOOK-2.1 computing grid params
-  gridCellWidth = GRID_CELL_WIDTH_MULTIPLIER * std::max(std::max(rule1Distance, rule2Distance), rule3Distance);
+#if GRID_SEARCH_27
+  gridCellWidth = 1.0f * std::max(std::max(rule1Distance, rule2Distance), rule3Distance);
+#else
+  gridCellWidth = 2.0f * std::max(std::max(rule1Distance, rule2Distance), rule3Distance);
+#endif
   int halfSideCount = (int)(scene_scale / gridCellWidth) + 1;
   gridSideCount = 2 * halfSideCount;
 
