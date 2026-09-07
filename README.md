@@ -34,7 +34,7 @@ Performance was benchmarked using the average frame rate (FPS) captured over sta
 
 When OpenGL visualization is enabled (`VISUALIZE = 1`), rendering overhead and host-GPU synchronization bottleneck frame rates as boid counts scale up.
 
-![Chart1](images\FPSvsBoids_vis.png)
+![Chart1](images/FPSvsBoids_vis.png)
 
 | Boid Count ($N$) | Naive (FPS) | Scattered Grid (FPS) | Coherent Grid (FPS) |
 | :--- | :--- | :--- | :--- |
@@ -55,7 +55,7 @@ When OpenGL visualization is enabled (`VISUALIZE = 1`), rendering overhead and h
 
 Disabling visualization (`VISUALIZE = 0`) isolates CUDA compute kernel performance and device memory bandwidth limiters.
 
-![Chart2](images\FPSvsBoids_no_vis.png)
+![Chart2](images/FPSvsBoids_no_vis.png)
 
 | Boid Count ($N$) | Naive (FPS) | Scattered Grid (FPS) | Coherent Grid (FPS) |
 | :--- | :--- | :--- | :--- |
