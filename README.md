@@ -3,7 +3,7 @@ Project 1 - Flocking**
 
 # CUDA Boids/Flocking
 
-![](ShowcaseMedia/Spiral.gif)
+![](ShowcaseMedia/spiral.gif)
 
 * Aidan
 * Tested on: Windows 11, i7-1360P @ 2.20GHz 16GB, RTX 4060 128MB
