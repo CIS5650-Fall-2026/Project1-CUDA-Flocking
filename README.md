@@ -7,11 +7,11 @@ Project 1 - Flocking**
 
 ## Demo GIF
 ### 15,000 Boids, Coherent
-![] (/images/capture.gif)
+![](/images/capture.gif)
 
 ## Demo Image
 ### 15,000 Boids, Coherent
-![] (/images/capture.png)
+![](/images/capture.png)
 
 ## Summary
 
