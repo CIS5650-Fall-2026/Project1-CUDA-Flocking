@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="780" height="430" viewBox="0 0 780 430" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<rect width="780" height="430" fill="#ffffff"/>
+<text x="82" y="24" font-size="15" font-weight="600" fill="#1f2328">Framerate vs. block size (relative to each configuration's own best)</text>
+<text x="82" y="40" font-size="11.5" fill="#6b7280">Simulation only. 100% = fastest block size for that curve. Linear scale.</text>
+<line x1="82" y1="368.0" x2="604" y2="368.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="72" y="372.0" font-size="11" fill="#6b7280" text-anchor="end">60</text>
+<line x1="82" y1="291.3" x2="604" y2="291.3" stroke="#e5e7eb" stroke-width="1"/>
+<text x="72" y="295.3" font-size="11" fill="#6b7280" text-anchor="end">70</text>
+<line x1="82" y1="214.7" x2="604" y2="214.7" stroke="#e5e7eb" stroke-width="1"/>
+<text x="72" y="218.7" font-size="11" fill="#6b7280" text-anchor="end">80</text>
+<line x1="82" y1="138.0" x2="604" y2="138.0" stroke="#e5e7eb" stroke-width="1"/>
+<text x="72" y="142.0" font-size="11" fill="#6b7280" text-anchor="end">90</text>
+<line x1="82" y1="61.3" x2="604" y2="61.3" stroke="#e5e7eb" stroke-width="1"/>
+<text x="72" y="65.3" font-size="11" fill="#6b7280" text-anchor="end">100</text>
+<line x1="82.0" y1="368" x2="82.0" y2="373" stroke="#6b7280" stroke-width="1"/>
+<text x="82.0" y="389" font-size="11" fill="#6b7280" text-anchor="middle">32</text>
+<line x1="186.4" y1="368" x2="186.4" y2="373" stroke="#6b7280" stroke-width="1"/>
+<text x="186.4" y="389" font-size="11" fill="#6b7280" text-anchor="middle">64</text>
+<line x1="290.8" y1="368" x2="290.8" y2="373" stroke="#6b7280" stroke-width="1"/>
+<text x="290.8" y="389" font-size="11" fill="#6b7280" text-anchor="middle">128</text>
+<line x1="395.2" y1="368" x2="395.2" y2="373" stroke="#6b7280" stroke-width="1"/>
+<text x="395.2" y="389" font-size="11" fill="#6b7280" text-anchor="middle">256</text>
+<line x1="499.6" y1="368" x2="499.6" y2="373" stroke="#6b7280" stroke-width="1"/>
+<text x="499.6" y="389" font-size="11" fill="#6b7280" text-anchor="middle">512</text>
+<line x1="604.0" y1="368" x2="604.0" y2="373" stroke="#6b7280" stroke-width="1"/>
+<text x="604.0" y="389" font-size="11" fill="#6b7280" text-anchor="middle">1024</text>
+<line x1="82" y1="46" x2="82" y2="368" stroke="#6b7280" stroke-width="1.2"/>
+<line x1="82" y1="368" x2="604" y2="368" stroke="#6b7280" stroke-width="1.2"/>
+<text x="343" y="414" font-size="12" fill="#1f2328" text-anchor="middle">Threads per block</text>
+<text transform="translate(20,207) rotate(-90)" font-size="12" fill="#1f2328" text-anchor="middle">% of best framerate</text>
+<path d="M 82.0 256.6 L 186.4 106.5 L 290.8 64.5 L 395.2 61.3 L 499.6 81.1 L 604.0 141.2" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="82.0" cy="256.6" r="3.6" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+<circle cx="186.4" cy="106.5" r="3.6" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+<circle cx="290.8" cy="64.5" r="3.6" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+<circle cx="395.2" cy="61.3" r="3.6" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+<circle cx="499.6" cy="81.1" r="3.6" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+<circle cx="604.0" cy="141.2" r="3.6" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+<path d="M 82.0 350.7 L 186.4 122.9 L 290.8 72.2 L 395.2 61.3 L 499.6 74.0 L 604.0 111.7" fill="none" stroke="#059669" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="82.0" cy="350.7" r="3.6" fill="#ffffff" stroke="#059669" stroke-width="2.2"/>
+<circle cx="186.4" cy="122.9" r="3.6" fill="#ffffff" stroke="#059669" stroke-width="2.2"/>
+<circle cx="290.8" cy="72.2" r="3.6" fill="#ffffff" stroke="#059669" stroke-width="2.2"/>
+<circle cx="395.2" cy="61.3" r="3.6" fill="#ffffff" stroke="#059669" stroke-width="2.2"/>
+<circle cx="499.6" cy="74.0" r="3.6" fill="#ffffff" stroke="#059669" stroke-width="2.2"/>
+<circle cx="604.0" cy="111.7" r="3.6" fill="#ffffff" stroke="#059669" stroke-width="2.2"/>
+<path d="M 82.0 130.7 L 186.4 78.0 L 290.8 61.3 L 395.2 74.4 L 499.6 107.4 L 604.0 183.6" fill="none" stroke="#ea580c" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="82.0" cy="130.7" r="3.6" fill="#ffffff" stroke="#ea580c" stroke-width="2.2"/>
+<circle cx="186.4" cy="78.0" r="3.6" fill="#ffffff" stroke="#ea580c" stroke-width="2.2"/>
+<circle cx="290.8" cy="61.3" r="3.6" fill="#ffffff" stroke="#ea580c" stroke-width="2.2"/>
+<circle cx="395.2" cy="74.4" r="3.6" fill="#ffffff" stroke="#ea580c" stroke-width="2.2"/>
+<circle cx="499.6" cy="107.4" r="3.6" fill="#ffffff" stroke="#ea580c" stroke-width="2.2"/>
+<circle cx="604.0" cy="183.6" r="3.6" fill="#ffffff" stroke="#ea580c" stroke-width="2.2"/>
+<path d="M 82.0 273.1 L 186.4 104.8 L 290.8 61.3 L 395.2 110.9 L 499.6 205.4 L 604.0 295.9" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="82.0" cy="273.1" r="3.6" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
+<circle cx="186.4" cy="104.8" r="3.6" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
+<circle cx="290.8" cy="61.3" r="3.6" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
+<circle cx="395.2" cy="110.9" r="3.6" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
+<circle cx="499.6" cy="205.4" r="3.6" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
+<circle cx="604.0" cy="295.9" r="3.6" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
+<line x1="626" y1="52" x2="650" y2="52" stroke="#2563eb" stroke-width="2.4"/>
+<circle cx="638" cy="52" r="3.6" fill="#ffffff" stroke="#2563eb" stroke-width="2.2"/>
+<text x="657" y="56" font-size="11.5" fill="#1f2328">Coherent, 100k</text>
+<line x1="626" y1="73" x2="650" y2="73" stroke="#059669" stroke-width="2.4"/>
+<circle cx="638" cy="73" r="3.6" fill="#ffffff" stroke="#059669" stroke-width="2.2"/>
+<text x="657" y="77" font-size="11.5" fill="#1f2328">Coherent, 500k</text>
+<line x1="626" y1="94" x2="650" y2="94" stroke="#ea580c" stroke-width="2.4"/>
+<circle cx="638" cy="94" r="3.6" fill="#ffffff" stroke="#ea580c" stroke-width="2.2"/>
+<text x="657" y="98" font-size="11.5" fill="#1f2328">Scattered, 100k</text>
+<line x1="626" y1="115" x2="650" y2="115" stroke="#dc2626" stroke-width="2.4"/>
+<circle cx="638" cy="115" r="3.6" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>
+<text x="657" y="119" font-size="11.5" fill="#1f2328">Naive, 50k</text>
+</svg>
