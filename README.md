@@ -24,17 +24,17 @@ Three distinct neighbor-search implementations were built and evaluated:
 
 Performance was benchmarked using the average frame rate (FPS) captured over stable simulation runs on an NVIDIA GeForce RTX 5070 Laptop GPU. Benchmarks evaluated the performance impact of scaling boid counts from 1,000 up to 1,000,000, toggling OpenGL visualization, and comparing spatial partitioning optimization strategies.
 
-Build configuration: Release x64
-Vertical synchronization: Off
-NVIDIA Max Frame Rate: Off
-Time step: 0.2
-Default block size: 128 threads
+- Build configuration: **Release x64**
+- Vertical synchronization: **Off**
+- NVIDIA Max Frame Rate: **Off**
+- Time step: **0.2**
+- Default block size: **128 threads**
 
 ### Effect of Boid Count with Visualization
 
 When OpenGL visualization is enabled (`VISUALIZE = 1`), rendering overhead and host-GPU synchronization bottleneck frame rates as boid counts scale up.
 
-![Chart1](images\FPSvsBoids(vis).png)
+![Chart1](images\FPSvsBoids_vis.png)
 
 | Boid Count ($N$) | Naive (FPS) | Scattered Grid (FPS) | Coherent Grid (FPS) |
 | :--- | :--- | :--- | :--- |
@@ -55,7 +55,7 @@ When OpenGL visualization is enabled (`VISUALIZE = 1`), rendering overhead and h
 
 Disabling visualization (`VISUALIZE = 0`) isolates CUDA compute kernel performance and device memory bandwidth limiters.
 
-![Chart2](images\FPSvsBoids(no_vis).png)
+![Chart2](images\FPSvsBoids_no_vis.png)
 
 | Boid Count ($N$) | Naive (FPS) | Scattered Grid (FPS) | Coherent Grid (FPS) |
 | :--- | :--- | :--- | :--- |
