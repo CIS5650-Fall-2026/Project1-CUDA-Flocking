@@ -23,11 +23,12 @@
 
 // LOOK-2.1 LOOK-2.3 - toggles for UNIFORM_GRID and COHERENT_GRID
 #define VISUALIZE 1
-#define UNIFORM_GRID 0
-#define COHERENT_GRID 0
+#define UNIFORM_GRID 1
+#define COHERENT_GRID 1
+#define SHARED_MEM 0
 
 // LOOK-1.2 - change this to adjust particle count in the simulation
-const int N_FOR_VIS = 5000;
+const int N_FOR_VIS = 256000;
 const float DT = 0.2f;
 
 /**
@@ -205,8 +206,12 @@ void initShaders(GLuint * program) {
     cudaGLMapBufferObject((void**)&dptrVertVelocities, boidVBO_velocities);
 
     // execute the kernel
-    #if UNIFORM_GRID && COHERENT_GRID
+    #if UNIFORM_GRID && COHERENT_GRID  && SHARED_MEM
+    Boids::stepSimulationCoherentGrid_sharedMemory(DT);
+    #elif UNIFORM_GRID && COHERENT_GRID
     Boids::stepSimulationCoherentGrid(DT);
+    #elif UNIFORM_GRID && SHARED_MEM
+    Boids::stepSimulationScatteredGrid_sharedMemory(DT);
     #elif UNIFORM_GRID
     Boids::stepSimulationScatteredGrid(DT);
     #else
@@ -226,8 +231,16 @@ void initShaders(GLuint * program) {
     double timebase = 0;
     int frame = 0;
 
+    int totalFrames = 0;
+    double totalTime = 0;
+    bool printedFPS = false;
+
     Boids::unitTest(); // LOOK-1.2 We run some basic example code to make sure
                        // your CUDA development setup is ready to go.
+    /*Boids::unitTestKernComputeIndices();
+    Boids::unitTestThrustSortIndices();
+    Boids::unitTestIdentifyCellStartEnd();
+    Boids::unitTestCoherent();*/
 
     while (!glfwWindowShouldClose(window)) {
       glfwPollEvents();
@@ -236,9 +249,18 @@ void initShaders(GLuint * program) {
       double time = glfwGetTime();
 
       if (time - timebase > 1.0) {
+          totalTime += time - timebase;
+          totalFrames += frame;
+
+
         fps = frame / (time - timebase);
         timebase = time;
         frame = 0;
+      }
+
+      if (totalFrames > 1000 && !printedFPS) {
+          std::cout << "Averaged FPS: " << totalFrames / totalTime << std::endl;
+          printedFPS = true;
       }
 
       runCUDA();
