@@ -23,12 +23,18 @@
 
 // LOOK-2.1 LOOK-2.3 - toggles for UNIFORM_GRID and COHERENT_GRID
 #define VISUALIZE 1
-#define UNIFORM_GRID 0
-#define COHERENT_GRID 0
+#define UNIFORM_GRID 1
+#define COHERENT_GRID 1
+#define MEASURE_PERF 0
 
 // LOOK-1.2 - change this to adjust particle count in the simulation
-const int N_FOR_VIS = 5000;
-const float DT = 0.2f;
+const int N_FOR_VIS = 50000; // 5000 originally
+const float DT = 0.04f; // 0.2f for testing, 0.04f for visuals
+const int MAX_STEPS = 1000;
+const int DISCARD_STEPS = 100;
+
+static int step_count = 0;
+static float time_elapsed;
 
 /**
 * C main function.
@@ -117,6 +123,9 @@ bool init(int argc, char **argv) {
   cudaGLRegisterBufferObject(boidVBO_positions);
   cudaGLRegisterBufferObject(boidVBO_velocities);
 
+  // run unit tests
+  Boids::unitTest();
+
   // Initialize N-body simulation
   Boids::initSimulation(N_FOR_VIS);
 
@@ -204,6 +213,15 @@ void initShaders(GLuint * program) {
     cudaGLMapBufferObject((void**)&dptrVertPositions, boidVBO_positions);
     cudaGLMapBufferObject((void**)&dptrVertVelocities, boidVBO_velocities);
 
+    // for performance measurement
+    // (https://developer.nvidia.com/blog/how-implement-performance-metrics-cuda-cc/)
+    #if MEASURE_PERF
+    cudaEvent_t start, stop;
+    cudaEventCreate(&start);
+    cudaEventCreate(&stop);
+
+    cudaEventRecord(start);
+    #endif
     // execute the kernel
     #if UNIFORM_GRID && COHERENT_GRID
     Boids::stepSimulationCoherentGrid(DT);
@@ -211,6 +229,17 @@ void initShaders(GLuint * program) {
     Boids::stepSimulationScatteredGrid(DT);
     #else
     Boids::stepSimulationNaive(DT);
+    #endif
+
+    #if MEASURE_PERF
+    cudaEventRecord(stop);
+    cudaEventSynchronize(stop);
+    float milliseconds = 0;
+    cudaEventElapsedTime(&milliseconds, start, stop);
+    if (step_count >= DISCARD_STEPS) {
+        time_elapsed += milliseconds;
+    }
+    ++step_count;
     #endif
 
     #if VISUALIZE
@@ -226,7 +255,9 @@ void initShaders(GLuint * program) {
     double timebase = 0;
     int frame = 0;
 
-    Boids::unitTest(); // LOOK-1.2 We run some basic example code to make sure
+
+    // moved unit tests to before sim init so N can be changed
+     // LOOK-1.2 We run some basic example code to make sure
                        // your CUDA development setup is ready to go.
 
     while (!glfwWindowShouldClose(window)) {
@@ -243,6 +274,13 @@ void initShaders(GLuint * program) {
 
       runCUDA();
 
+      #if MEASURE_PERF
+      if (step_count >= MAX_STEPS + DISCARD_STEPS) {
+          float avg_ms = time_elapsed / (step_count - DISCARD_STEPS);
+          std::cout << time_elapsed << ", " << avg_ms << " (avg)" << std::endl;
+          return;
+      }
+      #endif
       std::ostringstream ss;
       ss << "[";
       ss.precision(1);
