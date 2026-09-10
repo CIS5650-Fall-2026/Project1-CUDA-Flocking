@@ -23,11 +23,11 @@
 
 // LOOK-2.1 LOOK-2.3 - toggles for UNIFORM_GRID and COHERENT_GRID
 #define VISUALIZE 1
-#define UNIFORM_GRID 0
-#define COHERENT_GRID 0
+#define UNIFORM_GRID 1
+#define COHERENT_GRID 1
 
 // LOOK-1.2 - change this to adjust particle count in the simulation
-const int N_FOR_VIS = 5000;
+const int N_FOR_VIS = 10 * 5000;
 const float DT = 0.2f;
 
 /**
@@ -189,37 +189,33 @@ void initShaders(GLuint * program) {
     }
   }
 
-  //====================================
-  // Main loop
-  //====================================
-  void runCUDA() {
-    // Map OpenGL buffer object for writing from CUDA on a single GPU
-    // No data is moved (Win & Linux). When mapped to CUDA, OpenGL should not
-    // use this buffer
+//====================================
+// Main loop
+//====================================
+void runCUDA() {
+    float* dptrVertPositions = NULL;
+    float* dptrVertVelocities = NULL;
 
-    float4 *dptr = NULL;
-    float *dptrVertPositions = NULL;
-    float *dptrVertVelocities = NULL;
-
+#if VISUALIZE
     cudaGLMapBufferObject((void**)&dptrVertPositions, boidVBO_positions);
     cudaGLMapBufferObject((void**)&dptrVertVelocities, boidVBO_velocities);
+#endif
 
-    // execute the kernel
-    #if UNIFORM_GRID && COHERENT_GRID
+#if UNIFORM_GRID && COHERENT_GRID
     Boids::stepSimulationCoherentGrid(DT);
-    #elif UNIFORM_GRID
+#elif UNIFORM_GRID
     Boids::stepSimulationScatteredGrid(DT);
-    #else
+#else
     Boids::stepSimulationNaive(DT);
-    #endif
+#endif
 
-    #if VISUALIZE
+#if VISUALIZE
     Boids::copyBoidsToVBO(dptrVertPositions, dptrVertVelocities);
-    #endif
-    // unmap buffer object
+
     cudaGLUnmapBufferObject(boidVBO_positions);
     cudaGLUnmapBufferObject(boidVBO_velocities);
-  }
+#endif
+}
 
   void mainLoop() {
     double fps = 0;
