@@ -16,14 +16,6 @@ Verified setup on September 12, 2026:
 
 A checked CUDA arithmetic probe and an actual Nsight Compute GPU-duration capture passed during setup. The application-specific CUDA/OpenGL, debugger, and sanitizer checks are recorded separately in the project validation results. `nvidia-smi` reports the driver's CUDA 13.0 compatibility; the installed compilation toolkit is CUDA 12.8.1.
 
-## Cost and access
-
-The AWS Pricing API quote checked on September 12, 2026 was **$0.8048/hour** for Linux EC2, **$0.005/hour** for its public IPv4 address, and **$6.40/month** for the 80 GiB gp3 volume. An eight-hour session is approximately **$6.55**, excluding data transfer and taxes. This is an estimate, not an AWS invoice; Cost Explorer reporting is delayed. EBS remains billable while the instance is stopped.
-
-The workstation has a dedicated security group with inbound TCP 22 restricted to the owner's public IPv4 address. DCV listens only on `127.0.0.1:8443`; its desktop travels through an SSH tunnel. There is no public DCV port, Elastic IP, NAT gateway, or Marketplace subscription. The instance requires IMDSv2 and has an IAM instance role limited to the AWS GRID driver prefix and regional DCV license objects in S3. AWS account credentials are never copied onto the instance.
-
-Instance IDs, addresses, SSH keys, the desktop password, and provisioning records are kept in ignored `.local/aws/`. Do not add that directory to Git. `connection.json` contains the connection metadata; the private SSH key and desktop password are separate files with mode `0600`.
-
 ## Base image and operating system
 
 Use Canonical's standard Ubuntu Server 24.04 LTS x86-64 AMI, with no Marketplace product codes. Resolve it from the regional SSM parameter:

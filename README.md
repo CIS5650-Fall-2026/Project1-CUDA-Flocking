@@ -4,6 +4,8 @@
 
 [Didrik Wiig-Andersen](https://github.com/didrikwiigandersen)
 
+**Important**: I joined the class on September 8. I've been in dialogue with Matt over email. I received permission to submit Project 1 before September 12, 11:59pm without any penalty. Matt requested I leave this note for you, so that you don't dock any points or deduct late days. Thank you.
+
 ![Fixed-camera animation of 100,000 GPU-simulated boids](images/flocking.gif)
 
 ![Screenshot of the flocking simulation](images/flocking.png)
@@ -85,26 +87,6 @@ paths; system GLM/GLFW/GLEW selection; runtime loading from the source shader
 directory via `BOIDS_SHADER_DIR`; CTest; device debug/line information in
 diagnostic builds; and a corrected GLFW 3 header fallback.
 Performance and captures use Release.
-
-## Correctness and GPU diagnostics
-
-The project's validation suite passed
-**22/22** tests on the L4. It includes a separately implemented CPU reference
-and known-answer fixtures; this suite was not supplied by the course.
-Maximum observed absolute differences: `3.81e-6` position and `4.17e-7` velocity. Both
-extra-credit paths pass the same rules and boundary checks. Dense cells, partial
-blocks, and block sizes through 1024 are covered. Compute Sanitizer reported
-**zero errors** for memory, initialization, race, and synchronization checks;
-racecheck also reported zero warnings.
-
-```sh
-scripts/validate_gpu.sh build-validation .local/validation
-```
-
-Untouched course projects passed real CUDA/OpenGL visual checks, and CUDA-GDB
-stopped inside Project 0's device kernel. The [validation record](docs/validation.md)
-links logs, fixtures, and tolerances. Sorting changes accumulation order, so long
-chaotic trajectories need not remain bitwise identical.
 
 ## Performance methodology
 
@@ -284,26 +266,35 @@ runtime overhead outweighs the saved comparisons.
 
 ## Reproduce measurements and media
 
+These commands create a fresh directory for new measurements, then regenerate
+the README plots from that run. To regenerate plots from the included measurements
+without running the simulation, use `scripts/plot_all.sh` with no arguments.
+
 ```sh
+mkdir -p .local
+boids_run_dir="$(mktemp -d "$PWD/.local/benchmark-run.XXXXXX")"
+
 python3 scripts/benchmark.py --suite all \
   --headless-exe build-release/bin/boids_benchmark \
   --viewer-exe build-release/bin/cis5650_boids \
-  --output-dir results/benchmarks/full \
+  --output-dir "$boids_run_dir/full" \
   --warmup 50 --steps 200 --repetitions 3 --timeout 180 --profile
 
 python3 scripts/benchmark.py --suite extras --block-size 32 \
   --extra-counts 250000,1000000 \
   --headless-exe build-release/bin/boids_benchmark \
-  --output-dir results/benchmarks/block32 \
+  --output-dir "$boids_run_dir/block32" \
   --warmup 50 --steps 200 --repetitions 3 --timeout 180 --profile
 
 python3 scripts/benchmark.py --suite extras --extra-cell-widths 5 \
   --extra-counts 2000000,4000000 \
   --headless-exe build-release/bin/boids_benchmark \
-  --output-dir results/benchmarks/dense \
+  --output-dir "$boids_run_dir/dense" \
   --warmup 50 --steps 200 --repetitions 3 --timeout 180 --profile
 
-scripts/plot_all.sh
+scripts/plot_all.sh "$boids_run_dir/full/measurements.csv" \
+  "$boids_run_dir/block32/measurements.csv" \
+  "$boids_run_dir/dense/measurements.csv"
 
 ./build-release/bin/cis5650_boids --mode coherent --boids 100000 \
   --cell-width 5 --block-size 128 --seed 1 --dt 0.2 --steps 1600 \
@@ -323,16 +314,3 @@ set `BOIDS_PYTHON` to use a Python virtual environment. The lower-level plotting
 script accepts `--input`, `--plots`, `--modes`, `--searches`, `--boid-counts`, and
 `--block-sizes` for further exploration. Speedup plots show medians of matched
 repetition ratios, with their observed min–max ranges.
-
-## References and review
-
-- [Assignment](INSTRUCTION.md) and supplied recitation/CUDA/architecture/
-  parallel-algorithms slides.
-- [Course website](https://cis5650-fall-2026.github.io/) and
-  [Linux setup](https://cis5650-fall-2026.github.io/setup-linux/).
-- [Compute Sanitizer documentation](https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html).
-
-Built from the course starter. [The review guide](docs/review-guide.md) maps changed files and explains the
-course's submission workflow. The [completion checklist](docs/completion-checklist.md)
-maps every assignment requirement to its evidence. The owner reviews and controls
-publication and submission.

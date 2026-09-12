@@ -1,8 +1,8 @@
 # Review guide
 
 The course starter remains the `upstream` remote. The personal course-project
-fork is `origin`; implementation changes are kept on the local `implementation`
-branch for review. The separate `cis5650` repository is unchanged.
+fork is `origin`; implementation changes are on the `implementation` branch.
+The separate `cis5650` repository is unchanged.
 
 ## Suggested reading order
 
@@ -17,8 +17,8 @@ branch for review. The separate `cis5650` repository is unchanged.
 | `scripts/benchmark.py`, `scripts/plot_results.py`, `scripts/plot_all.sh` | Experiment matrix, process failures, raw CSV checks, aggregation, and explicit figure selections |
 | `scripts/validate_gpu.sh`, `scripts/make_animation.sh` | GPU diagnostics and conversion of real captured frames into README media |
 | `results/`, `images/flocking.*`, `README.md` | Recorded measurements, hardware metadata, figures, visual behavior, and the resulting performance explanations |
-| `docs/benchmark-methodology.md`, `docs/validation.md`, `docs/profiling.md` | Timing boundaries, limitations, correctness evidence, and Nsight captures |
-| [`docs/completion-checklist.md`](completion-checklist.md), [`docs/submission-text.md`](submission-text.md) | Local Parts 0–4 and extra-credit coverage, plus submission text prepared for owner review |
+| `docs/benchmark-methodology.md`, `docs/profiling.md` | Timing boundaries, limitations, and Nsight captures |
+| [`docs/completion-checklist.md`](completion-checklist.md), [`docs/submission-text.md`](submission-text.md) | Parts 0–4 and extra-credit coverage, plus the submission title and body |
 | `scripts/aws-*`, `docs/aws-setup.md`, `.gitignore` | Restricted workstation access, automatic stop, retained EBS storage, and exclusion of private connection details |
 
 Untouched starter support files remain in the repository so the upstream history
@@ -29,12 +29,9 @@ the checked loader in `main.cpp`.
 
 The [assignment instructions](../INSTRUCTION.md) ask for a GitHub pull request
 titled `Project 1: YOUR NAME`, containing the repository link and completed
-features. The natural destination is the personal fork of the course project,
-not an unrelated empty repository. The course website also directs students to
-fork its project repositories.
+features. The submission uses `didrikwiigandersen:implementation` as the head
+branch and `CIS5650-Fall-2026/Project1-CUDA-Flocking:main` as the base.
 
-No implementation push, pull request, or submission is performed as part of this
-review handoff. The [completion checklist](completion-checklist.md) records the
-finished local deliverables, and the [prepared submission text](submission-text.md)
-is ready for owner review. Publication and submission remain separate actions
-under the owner's control.
+The [completion checklist](completion-checklist.md) records the finished
+deliverables, and the [submission text](submission-text.md) contains the title
+and body.
