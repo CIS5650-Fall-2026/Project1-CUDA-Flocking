@@ -468,6 +468,135 @@ HostState makeFloatGridPlaneRegressionFixture() {
     return state;
 }
 
+struct PlaneBracket {
+    float below;
+    float above;
+};
+
+double exactGridPlaneForTest(float cellWidth, int coordinate) {
+    const double halfSide =
+        std::floor(static_cast<double>(kSceneScale) /
+                   static_cast<double>(cellWidth)) + 1.0;
+    const float minimum =
+        -(cellWidth * static_cast<float>(halfSide));
+    return static_cast<double>(minimum) +
+           static_cast<double>(coordinate) * static_cast<double>(cellWidth);
+}
+
+PlaneBracket floatsAroundExactPlane(double plane) {
+    const float negativeInfinity = -std::numeric_limits<float>::infinity();
+    const float positiveInfinity = std::numeric_limits<float>::infinity();
+    const float rounded = static_cast<float>(plane);
+    float below = rounded;
+    float above = rounded;
+    if (static_cast<double>(below) >= plane) {
+        below = std::nextafter(below, negativeInfinity);
+    }
+    if (static_cast<double>(above) <= plane) {
+        above = std::nextafter(above, positiveInfinity);
+    }
+    require(static_cast<double>(below) < plane &&
+                static_cast<double>(above) > plane,
+            "failed to bracket an exact grid plane with adjacent floats");
+    return {below, above};
+}
+
+glm::vec3 acceptedPointNearTangent(const glm::vec3& cellPoint,
+                                   const glm::vec3& nominalDelta) {
+    glm::vec3 point = cellPoint - nominalDelta;
+    const auto moveOneUlpTowardCell = [&] {
+        if (nominalDelta.x != 0.0f) {
+            point.x = std::nextafter(point.x, cellPoint.x);
+        }
+        if (nominalDelta.y != 0.0f) {
+            point.y = std::nextafter(point.y, cellPoint.y);
+        }
+        if (nominalDelta.z != 0.0f) {
+            point.z = std::nextafter(point.z, cellPoint.z);
+        }
+    };
+
+    // Four ULPs keep the pair close to its face/edge/corner tangency while
+    // leaving enough room that host/device norm association cannot change it
+    // back into a strict-radius exclusion.
+    for (int step = 0; step < 4; ++step) {
+        moveOneUlpTowardCell();
+    }
+    int extraSteps = 0;
+    while (glm::dot(cellPoint - point, cellPoint - point) >=
+               kRule1DistanceSquared &&
+           extraSteps < 16) {
+        moveOneUlpTowardCell();
+        ++extraSteps;
+    }
+    const float distanceSquared = glm::dot(cellPoint - point, cellPoint - point);
+    require(distanceSquared < kRule1DistanceSquared && distanceSquared > 24.9f,
+            "failed to construct an accepted point near radius 5");
+    return point;
+}
+
+HostState makeDirectedBoundedPlaneFixture(float cellWidth) {
+    HostState state;
+    int pair = 0;
+    const auto appendPair = [&](const glm::vec3& first, const glm::vec3& second) {
+        state.positions.push_back(first);
+        state.positions.push_back(second);
+        const float phase = 0.01f * static_cast<float>(pair + 1);
+        state.velocities.emplace_back(phase, -0.5f * phase, 0.25f * phase);
+        state.velocities.emplace_back(0.20f + phase, 0.03f * phase, -0.02f * phase);
+        ++pair;
+    };
+
+    // Adjacent floats on opposite sides of a double-exact, non-binary plane.
+    const PlaneBracket bracket =
+        floatsAroundExactPlane(exactGridPlaneForTest(cellWidth, 4));
+    appendPair(glm::vec3(bracket.below, -92.0f, -92.0f),
+               glm::vec3(bracket.above, -92.0f, -92.0f));
+
+    // Accepted pairs just inside face tangencies, in both plane directions.
+    const PlaneBracket lowerFace =
+        floatsAroundExactPlane(exactGridPlaneForTest(cellWidth, 8));
+    const glm::vec3 lowerFaceCellPoint(lowerFace.above, -65.0f, -65.0f);
+    appendPair(acceptedPointNearTangent(lowerFaceCellPoint,
+                                        glm::vec3(5.0f, 0.0f, 0.0f)),
+               lowerFaceCellPoint);
+
+    const PlaneBracket upperFace =
+        floatsAroundExactPlane(exactGridPlaneForTest(cellWidth, 20));
+    const glm::vec3 upperFaceCellPoint(upperFace.below, -65.0f, -30.0f);
+    appendPair(acceptedPointNearTangent(upperFaceCellPoint,
+                                        glm::vec3(-5.0f, 0.0f, 0.0f)),
+               upperFaceCellPoint);
+
+    // The target lies just inside two lower planes; (3,4,0) approaches an edge
+    // tangency from within the strict radius.
+    const PlaneBracket edgeX =
+        floatsAroundExactPlane(exactGridPlaneForTest(cellWidth, 13));
+    const PlaneBracket edgeY =
+        floatsAroundExactPlane(exactGridPlaneForTest(cellWidth, 14));
+    const glm::vec3 edgeCellPoint(edgeX.above, edgeY.above, 15.0f);
+    appendPair(acceptedPointNearTangent(edgeCellPoint,
+                                        glm::vec3(3.0f, 4.0f, 0.0f)),
+               edgeCellPoint);
+
+    // Three upper planes meet at the target cell corner. 3^2 + 3^2 + 7 = 25;
+    // moving the source a few ULPs inward makes this a detectable near-tangent
+    // neighbor while exercising all three conservative upper planes.
+    const PlaneBracket cornerX =
+        floatsAroundExactPlane(exactGridPlaneForTest(cellWidth, 22));
+    const PlaneBracket cornerY =
+        floatsAroundExactPlane(exactGridPlaneForTest(cellWidth, 21));
+    const PlaneBracket cornerZ =
+        floatsAroundExactPlane(exactGridPlaneForTest(cellWidth, 20));
+    const glm::vec3 cornerCellPoint(cornerX.below, cornerY.below, cornerZ.below);
+    appendPair(acceptedPointNearTangent(
+                   cornerCellPoint,
+                   glm::vec3(-3.0f, -3.0f, -std::sqrt(7.0f))),
+               cornerCellPoint);
+
+    return state;
+}
+
 HostState makeDenseBoundaryFixture(float boundary) {
     HostState state;
 
@@ -484,7 +613,7 @@ HostState makeDenseBoundaryFixture(float boundary) {
         }
     };
 
-    // With block size 32 these produce 3 and 2 source tasks. Each also serves as a
+    // With a 32-target task tile these produce 3 and 2 source tasks. Each also serves as a
     // neighbor cell with more than one shared-memory tile, and both final tiles are partial.
     appendCluster(65, glm::vec3(boundary - 0.30f, 10.4f, 20.4f), 1);
     appendCluster(47, glm::vec3(boundary + 0.30f, 10.4f, 20.4f), 4);
@@ -497,6 +626,26 @@ HostState makeDenseBoundaryFixture(float boundary) {
                                      -82.0f);
         state.velocities.emplace_back(0.01f * static_cast<float>(index - 4), -0.02f,
                                       0.015f);
+    }
+    return state;
+}
+
+HostState makePackedCapacityFixture() {
+    constexpr int denseCount = 513;
+    constexpr int count = denseCount + 1;
+    HostState state;
+    state.positions.assign(denseCount, glm::vec3(25.0f, 25.0f, 25.0f));
+    // This populated adjacent cell is outside every dense target's radius, so
+    // the warp-wide cell predicate can skip it without loading its source tile.
+    state.positions.emplace_back(-25.0f, 25.0f, 25.0f);
+    state.velocities.reserve(count);
+    for (int index = 0; index < count; ++index) {
+        // Power-of-two fractions keep the dense alignment sums insensitive to
+        // coherent reordering while giving every boid a distinct small velocity.
+        state.velocities.emplace_back(
+            static_cast<float>((index % 17) - 8) / 1024.0f,
+            static_cast<float>((index % 19) - 9) / 1024.0f,
+            static_cast<float>((index % 23) - 11) / 1024.0f);
     }
     return state;
 }
@@ -644,6 +793,18 @@ void testFloatGridPlaneRegressions() {
     }
 }
 
+void testDirectedBoundedNonBinaryPlaneTangencies() {
+    for (const float cellWidth : {7.7f, 6.3f}) {
+        const HostState initial = makeDirectedBoundedPlaneFixture(cellWidth);
+        const Boids::SimulationConfig config =
+            makeConfig(Boids::SearchMethod::Bounded, cellWidth, 32);
+        for (const Boids::Implementation implementation : kImplementations) {
+            runOneStepCase("directed bounded non-binary plane/tangency regression",
+                           initial, implementation, config, 0.0f, 1.0e-5f);
+        }
+    }
+}
+
 void testSharedFaceEdgeCornerSearch() {
     const HostState initial = makeGridBoundaryFixture();
     for (const Boids::SimulationConfig& config : searchMatrixConfigs()) {
@@ -661,26 +822,56 @@ void testSharedDenseFixedWidth5() {
 
 void testSharedDenseBoundedWidth7Point5() {
     const HostState initial = makeDenseBoundaryFixture(7.5f);
-    runOneStepCase("shared bounded dense/unequal/partial tiles", initial,
+    runOneStepCase("shared warp-packed bounded dense/unequal/partial tiles", initial,
                    Boids::Implementation::Shared,
-                   makeConfig(Boids::SearchMethod::Bounded, 7.5f, 32), 0.125f, 2.0e-5f);
+                   makeConfig(Boids::SearchMethod::Bounded, 7.5f, 128), 0.125f, 2.0e-5f);
+}
+
+void testSharedPackedTaskCapacityBound() {
+    // Width 250 creates 2^3=8 grid cells. The 513-boid dense cell produces 17
+    // tasks with a one-boid final task; the distant singleton adds one task.
+    // For N=514, packed capacity is 8+floor(514/32)=24, while the old B128
+    // capacity would be only 8+floor(514/128)=12 for 18 actual tasks.
+    constexpr int expectedTaskCapacity = 8 + 514 / 32;
+    constexpr int expectedVelocityBlocks =
+        (expectedTaskCapacity + (128 / 32) - 1) / (128 / 32);
+    static_assert(expectedTaskCapacity == 24 && expectedVelocityBlocks == 6,
+                  "packed task-capacity fixture arithmetic changed");
+
+    const HostState initial = makePackedCapacityFixture();
+    HostState expected = initial;
+    stepCpuOracle(expected, 0.0f);
+
+    EndSimulationOnExit cleanup;
+    Boids::initSimulation(
+        static_cast<int>(initial.positions.size()),
+        makeConfig(Boids::SearchMethod::Bounded, 250.0f, 128));
+    Boids::setSimulationState(initial.positions, initial.velocities);
+    Boids::stepSimulation(Boids::Implementation::Shared, 0.0f);
+    expectSimulationMatches("shared packed nontrivial task capacity", expected,
+                            1.0e-6f, 1.0e-6f);
+    require(Boids::lastVelocityBlockCount() == expectedVelocityBlocks,
+            "shared packed nontrivial capacity launched the wrong block count");
 }
 
 void testSharedBlockSizes() {
     const HostState boundaryFixture = makeGridBoundaryFixture();
-    for (const int blockSize : {32, 64, 128, 256, 512, 1024}) {
+    for (const int blockSize : {32, 64, 96, 128, 256, 512, 1024}) {
         runOneStepCase("shared block-size coverage", boundaryFixture,
                        Boids::Implementation::Shared,
                        makeConfig(Boids::SearchMethod::Bounded, 7.5f, blockSize), 0.09f,
                        1.0e-5f);
     }
 
-    // A non-warp-multiple block with occupancy on both sides of a cell boundary exercises
-    // multi-task source cells and partial target loads without warp-size assumptions.
+    // Sub-warp and non-warp-multiple blocks retain the block-cooperative fallback.
+    // Dense neighboring cells exercise repeated and partial shared-memory tiles there.
     const HostState denseFixture = makeDenseBoundaryFixture(5.0f);
-    runOneStepCase("shared non-warp block dense tiles", denseFixture,
-                   Boids::Implementation::Shared,
-                   makeConfig(Boids::SearchMethod::Fixed, 5.0f, 48), 0.09f, 2.0e-5f);
+    for (const int blockSize : {16, 48}) {
+        runOneStepCase("shared fallback block dense tiles", denseFixture,
+                       Boids::Implementation::Shared,
+                       makeConfig(Boids::SearchMethod::Fixed, 5.0f, blockSize), 0.09f,
+                       2.0e-5f);
+    }
 }
 
 void testZeroAndSingleton() {
@@ -723,7 +914,7 @@ void testVelocityBlockCountMetadata() {
         Boids::setSimulationState(initial.positions, initial.velocities);
         Boids::stepSimulation(implementation, 0.0f);
         const int expectedBlocks = implementation == Boids::Implementation::Shared
-            ? count // current shared backend launches its proven conservative capacity
+            ? count // B32 has one task-capacity slot per launched block
             : (count + config.blockSize - 1) / config.blockSize;
         require(Boids::lastVelocityBlockCount() == expectedBlocks,
                 "velocity block count mismatch for " + implementationName(implementation));
@@ -732,6 +923,25 @@ void testVelocityBlockCountMetadata() {
     Boids::endSimulation();
     require(Boids::lastVelocityBlockCount() == 0,
             "velocity block count was not reset by endSimulation");
+
+    // This fixture is smaller than its grid cell count, so taskCapacity=N for every
+    // listed size. Packed multiples of 32 launch ceil(taskCapacity / (B / 32)) blocks;
+    // fallback sizes launch one capacity slot per block.
+    const std::array<std::pair<int, int>, 9> sharedLaunchCases = {{
+        {16, 19}, {32, 19}, {48, 19}, {64, 10}, {96, 7},
+        {128, 5}, {256, 3}, {512, 2}, {1024, 1},
+    }};
+    for (const auto& launchCase : sharedLaunchCases) {
+        const int blockSize = launchCase.first;
+        Boids::initSimulation(
+            count, makeConfig(Boids::SearchMethod::Bounded, 7.5f, blockSize));
+        Boids::setSimulationState(initial.positions, initial.velocities);
+        Boids::stepSimulation(Boids::Implementation::Shared, 0.0f);
+        require(Boids::lastVelocityBlockCount() == launchCase.second,
+                "shared velocity block count mismatch for block size "
+                    + std::to_string(blockSize));
+        Boids::endSimulation();
+    }
 
     Boids::initSimulation(0, config);
     Boids::stepSimulation(Boids::Implementation::Shared, 0.1f);
@@ -1212,9 +1422,12 @@ std::vector<TestCase> allTests() {
         {"known_rule_values", testKnownRuleValues, false},
         {"all_modes_search_matrix", testAllModesAndSearchConfigurations, true},
         {"float_grid_plane_regressions", testFloatGridPlaneRegressions, true},
+        {"directed_bounded_non_binary_plane_tangencies",
+         testDirectedBoundedNonBinaryPlaneTangencies, true},
         {"shared_face_edge_corner", testSharedFaceEdgeCornerSearch, true},
         {"shared_dense_fixed_width_5", testSharedDenseFixedWidth5, true},
         {"shared_dense_bounded_width_7_5", testSharedDenseBoundedWidth7Point5, true},
+        {"shared_packed_task_capacity_bound", testSharedPackedTaskCapacityBound, true},
         {"shared_block_sizes", testSharedBlockSizes, true},
         {"zero_and_singleton", testZeroAndSingleton, false},
         {"velocity_block_count_metadata", testVelocityBlockCountMetadata, true},

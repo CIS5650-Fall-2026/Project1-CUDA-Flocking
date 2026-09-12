@@ -31,19 +31,24 @@ constexpr float kRule3Distance = 5.0f;
 constexpr float kRule1DistanceSquared = kRule1Distance * kRule1Distance;
 constexpr float kRule2DistanceSquared = kRule2Distance * kRule2Distance;
 constexpr float kRule3DistanceSquared = kRule3Distance * kRule3Distance;
+constexpr float kBoundedCullDistanceSquared =
+    kRule1DistanceSquared *
+    (1.0f + 8.0f * std::numeric_limits<float>::epsilon());
 constexpr float kRule1Scale = 0.01f;
 constexpr float kRule2Scale = 0.1f;
 constexpr float kRule3Scale = 0.1f;
 constexpr float kMaximumSpeed = 1.0f;
 constexpr float kSceneScale = 100.0f;
+constexpr int kWarpTaskSize = 32;
+constexpr unsigned int kFullWarpMask = 0xffffffffu;
 
 // A limit makes bad cell widths fail predictably instead of attempting a cubic
 // allocation. 16M cells already require roughly 256 MiB of grid metadata.
 constexpr std::uint64_t kPracticalGridCellLimit = 16ull * 1024ull * 1024ull;
 constexpr float kMaximumPracticalCellWidth = 1000000.0f;
 
-static_assert(sizeof(glm::vec3) == 3 * sizeof(float),
-              "The shared kernel requires tightly packed glm::vec3 values");
+static_assert(sizeof(glm::vec3) == 12,
+              "The shared kernels require 12-byte, tightly packed glm::vec3 values");
 
 enum class ProfileStage : int {
     Keys = 0,
@@ -146,6 +151,18 @@ unsigned int blocksFor(std::size_t count, int blockSize) {
     }
     return static_cast<unsigned int>((count + static_cast<std::size_t>(blockSize) - 1) /
                                      static_cast<std::size_t>(blockSize));
+}
+
+bool usesWarpPackedSharedKernel(int blockSize) {
+    return blockSize > 0 && blockSize % kWarpTaskSize == 0;
+}
+
+int sharedTaskTileSize(int blockSize) {
+    return usesWarpPackedSharedKernel(blockSize) ? kWarpTaskSize : blockSize;
+}
+
+int sharedTasksPerVelocityBlock(int blockSize) {
+    return usesWarpPackedSharedKernel(blockSize) ? blockSize / kWarpTaskSize : 1;
 }
 
 bool isFiniteVec3(const glm::vec3& value) {
@@ -369,10 +386,12 @@ std::size_t estimateAllocationBytes(int objectCount, const GridSpec& grid,
                                     int blockSize, int& taskCapacity) {
     const std::size_t n = static_cast<std::size_t>(objectCount);
     const std::size_t cells = static_cast<std::size_t>(grid.cellCount);
+    const std::size_t tileSize =
+        static_cast<std::size_t>(sharedTaskTileSize(blockSize));
     // Every task owns at least one particle, so tasks <= N. Also, summing
-    // ceil(occupancy / B) over nonempty cells is at most
-    // nonemptyCells + floor(N / B), hence cells + floor(N / B).
-    const std::size_t taskBound = checkedAdd(cells, n / static_cast<std::size_t>(blockSize),
+    // ceil(occupancy / tileSize) over nonempty cells is at most
+    // nonemptyCells + floor(N / tileSize), hence cells + floor(N / tileSize).
+    const std::size_t taskBound = checkedAdd(cells, n / tileSize,
                                              "task capacity");
     const std::size_t capacity = std::min(n, taskBound);
     if (capacity > static_cast<std::size_t>(std::numeric_limits<int>::max())) {
@@ -550,24 +569,15 @@ __device__ CellBounds boundedSearchBounds(const glm::vec3& position,
                                           const glm::vec3& gridMinimum,
                                           float inverseCellWidth, float cellWidth,
                                           int sideCount) {
-    const double lowerX = nextafter(static_cast<double>(position.x) -
-                                        static_cast<double>(kRule1Distance),
-                                    -static_cast<double>(CUDART_INF_F));
-    const double lowerY = nextafter(static_cast<double>(position.y) -
-                                        static_cast<double>(kRule1Distance),
-                                    -static_cast<double>(CUDART_INF_F));
-    const double lowerZ = nextafter(static_cast<double>(position.z) -
-                                        static_cast<double>(kRule1Distance),
-                                    -static_cast<double>(CUDART_INF_F));
-    const double upperX = nextafter(static_cast<double>(position.x) +
-                                        static_cast<double>(kRule1Distance),
-                                    static_cast<double>(CUDART_INF_F));
-    const double upperY = nextafter(static_cast<double>(position.y) +
-                                        static_cast<double>(kRule1Distance),
-                                    static_cast<double>(CUDART_INF_F));
-    const double upperZ = nextafter(static_cast<double>(position.z) +
-                                        static_cast<double>(kRule1Distance),
-                                    static_cast<double>(CUDART_INF_F));
+    // If the float neighbor norm is below 25, every rounded component delta is
+    // below exactly representable 5. RN monotonicity then makes the exact axis
+    // difference below 5 too, so these directed endpoints enclose every neighbor.
+    const float lowerX = __fsub_rd(position.x, kRule1Distance);
+    const float lowerY = __fsub_rd(position.y, kRule1Distance);
+    const float lowerZ = __fsub_rd(position.z, kRule1Distance);
+    const float upperX = __fadd_ru(position.x, kRule1Distance);
+    const float upperY = __fadd_ru(position.y, kRule1Distance);
+    const float upperZ = __fadd_ru(position.z, kRule1Distance);
     CellBounds bounds;
     bounds.minimum = make_int3(
         clampedCellCoordinate(lowerX, gridMinimum.x, inverseCellWidth,
@@ -586,60 +596,50 @@ __device__ CellBounds boundedSearchBounds(const glm::vec3& position,
     return bounds;
 }
 
-__device__ double pointAxisDistanceToCell(double point, double low, double high,
-                                          int coordinate, int sideCount) {
+__device__ float pointAxisDistanceToCell(float point, float low, float high,
+                                         int coordinate, int sideCount) {
     // Clamped edge cells represent everything outside the nominal grid as well.
     if (point < low) {
-        return coordinate == 0 ? 0.0 : low - point;
+        return coordinate == 0 ? 0.0f : __fsub_rd(low, point);
     }
     if (point > high) {
-        return coordinate == sideCount - 1 ? 0.0 : point - high;
+        return coordinate == sideCount - 1 ? 0.0f : __fsub_rd(point, high);
     }
-    return 0.0;
-}
-
-__device__ double outwardCellPlanePadding(double point, double low, double high) {
-    constexpr double epsilon = 1.1920928955078125e-7;
-    double magnitude = fabs(point);
-    const double lowMagnitude = fabs(low);
-    const double highMagnitude = fabs(high);
-    magnitude = lowMagnitude > magnitude ? lowMagnitude : magnitude;
-    magnitude = highMagnitude > magnitude ? highMagnitude : magnitude;
-    magnitude = magnitude > 1.0 ? magnitude : 1.0;
-    return 16.0 * epsilon * magnitude;
+    return 0.0f;
 }
 
 __device__ bool cellMayIntersectNeighborhood(const glm::vec3& position,
                                              int x, int y, int z,
                                              const glm::vec3& gridMinimum,
                                              float cellWidth, int sideCount) {
-    const double lowX = cellPlane(gridMinimum.x, cellWidth, x);
-    const double lowY = cellPlane(gridMinimum.y, cellWidth, y);
-    const double lowZ = cellPlane(gridMinimum.z, cellWidth, z);
-    const double highX = cellPlane(gridMinimum.x, cellWidth, x + 1);
-    const double highY = cellPlane(gridMinimum.y, cellWidth, y + 1);
-    const double highZ = cellPlane(gridMinimum.z, cellWidth, z + 1);
+    // sideCount is at most 42 for supported widths, so integer coordinates are
+    // exactly representable. Directed FMAs enclose the exact double planes used
+    // by coordinate correction.
+    const float lowX = __fmaf_rd(static_cast<float>(x), cellWidth, gridMinimum.x);
+    const float lowY = __fmaf_rd(static_cast<float>(y), cellWidth, gridMinimum.y);
+    const float lowZ = __fmaf_rd(static_cast<float>(z), cellWidth, gridMinimum.z);
+    const float highX =
+        __fmaf_ru(static_cast<float>(x + 1), cellWidth, gridMinimum.x);
+    const float highY =
+        __fmaf_ru(static_cast<float>(y + 1), cellWidth, gridMinimum.y);
+    const float highZ =
+        __fmaf_ru(static_cast<float>(z + 1), cellWidth, gridMinimum.z);
 
-    // Expand planes outward enough to dominate the float subtract/square error
-    // in the final strict-radius predicate. This may retain tangent cells, but
-    // accumulateNeighbor still applies the exact requested '< 25' rule.
-    const double paddingX = outwardCellPlanePadding(
-        static_cast<double>(position.x), lowX, highX);
-    const double paddingY = outwardCellPlanePadding(
-        static_cast<double>(position.y), lowY, highY);
-    const double paddingZ = outwardCellPlanePadding(
-        static_cast<double>(position.z), lowZ, highZ);
-    const double dx = pointAxisDistanceToCell(static_cast<double>(position.x),
-                                              lowX - paddingX, highX + paddingX,
-                                              x, sideCount);
-    const double dy = pointAxisDistanceToCell(static_cast<double>(position.y),
-                                              lowY - paddingY, highY + paddingY,
-                                              y, sideCount);
-    const double dz = pointAxisDistanceToCell(static_cast<double>(position.z),
-                                              lowZ - paddingZ, highZ + paddingZ,
-                                              z, sideCount);
-    const double distanceSquared = dx * dx + dy * dy + dz * dz;
-    return distanceSquared < static_cast<double>(kRule1DistanceSquared);
+    // For every q in the cell, monotonicity and RN sign symmetry make each RD
+    // plane-to-point distance no larger than abs(RN(q - position)). RD squares
+    // and this left-associated RD sum thus bound the exact sum of those rounded
+    // component squares from below. Any three-product/two-add (or contracted)
+    // particle norm has relative error at most gamma_5; 8*FLT_EPSILON = 16u
+    // safely covers that at radius 5 (and negligible subnormal absolute error).
+    // Tangent cells retained by the margin remain subject to the unchanged <25
+    // particle predicate.
+    const float dx = pointAxisDistanceToCell(position.x, lowX, highX, x, sideCount);
+    const float dy = pointAxisDistanceToCell(position.y, lowY, highY, y, sideCount);
+    const float dz = pointAxisDistanceToCell(position.z, lowZ, highZ, z, sideCount);
+    float distanceSquared = __fmul_rd(dx, dx);
+    distanceSquared = __fadd_rd(distanceSquared, __fmul_rd(dy, dy));
+    distanceSquared = __fadd_rd(distanceSquared, __fmul_rd(dz, dz));
+    return distanceSquared <= kBoundedCullDistanceSquared;
 }
 
 struct RuleAccumulator {
@@ -886,7 +886,7 @@ __global__ void kernUpdateVelocityCoherent(
     newVelocities[self] = finishVelocity(selfPosition, oldVelocities[self], accumulator);
 }
 
-__global__ void kernBuildTaskCounts(int cellCount, int blockSize,
+__global__ void kernBuildTaskCounts(int cellCount, int tileSize,
                                     const int* cellStarts, const int* cellEnds,
                                     int* taskCounts) {
     const int cell = static_cast<int>(blockIdx.x * blockDim.x + threadIdx.x);
@@ -899,10 +899,10 @@ __global__ void kernBuildTaskCounts(int cellCount, int blockSize,
     }
     const int start = cellStarts[cell];
     const int occupancy = start < 0 ? 0 : cellEnds[cell] - start;
-    taskCounts[cell] = occupancy == 0 ? 0 : 1 + (occupancy - 1) / blockSize;
+    taskCounts[cell] = occupancy == 0 ? 0 : 1 + (occupancy - 1) / tileSize;
 }
 
-__global__ void kernBuildTaskMap(int cellCount, int blockSize,
+__global__ void kernBuildTaskMap(int cellCount, int tileSize,
                                  const int* cellStarts, const int* taskCounts,
                                  const int* taskOffsets,
                                  int* taskCells, int* taskStarts) {
@@ -915,7 +915,7 @@ __global__ void kernBuildTaskMap(int cellCount, int blockSize,
     const int cellStart = cellStarts[cell];
     for (int task = 0; task < count; ++task) {
         taskCells[output + task] = cell;
-        taskStarts[output + task] = cellStart + task * blockSize;
+        taskStarts[output + task] = cellStart + task * tileSize;
     }
 }
 
@@ -1023,6 +1023,134 @@ __global__ __launch_bounds__(1024, 1) void kernUpdateVelocityShared(
                     }
                     // Required before any lane overwrites its shared tile element.
                     __syncthreads();
+                }
+            }
+        }
+    }
+
+    if (active) {
+        newVelocities[self] = finishVelocity(selfPosition, selfVelocity, accumulator);
+    }
+}
+
+// Blocks whose size is a multiple of a CUDA warp run independent 32-target
+// tasks in each warp. No state or synchronization crosses warp boundaries.
+__global__ __launch_bounds__(1024, 1) void kernUpdateVelocitySharedWarpPacked(
+    int count, int sideCount, int cellCount,
+    glm::vec3 gridMinimum, float inverseCellWidth, float cellWidth,
+    int boundedSearch, const int* cellStarts, const int* cellEnds,
+    const int* taskOffsets, const int* taskCells, const int* taskStarts,
+    const glm::vec3* positions, const glm::vec3* oldVelocities,
+    glm::vec3* newVelocities) {
+    const int warpInBlock = static_cast<int>(threadIdx.x) / kWarpTaskSize;
+    const int lane = static_cast<int>(threadIdx.x) % kWarpTaskSize;
+    const unsigned int warpsPerBlock = blockDim.x / kWarpTaskSize;
+    const unsigned int taskIndex = blockIdx.x * warpsPerBlock +
+                                   static_cast<unsigned int>(warpInBlock);
+    const unsigned int actualTaskCount =
+        static_cast<unsigned int>(taskOffsets[cellCount]);
+    // The predicate is identical for all lanes in a warp. A tail warp may
+    // therefore return without participating in any later warp barrier.
+    if (taskIndex >= actualTaskCount) {
+        return;
+    }
+    const unsigned int warpMask = kFullWarpMask;
+    const int task = static_cast<int>(taskIndex);
+
+    extern __shared__ unsigned char sharedBytes[];
+    glm::vec3* sharedPositions = reinterpret_cast<glm::vec3*>(sharedBytes);
+    glm::vec3* sharedVelocities = sharedPositions + blockDim.x;
+    glm::vec3* warpPositions = sharedPositions + warpInBlock * kWarpTaskSize;
+    glm::vec3* warpVelocities = sharedVelocities + warpInBlock * kWarpTaskSize;
+
+    const int sourceCell = taskCells[task];
+    const int sourceStart = taskStarts[task];
+    const int sourceEnd = cellEnds[sourceCell];
+    const int self = sourceStart + lane;
+    const bool active = self < sourceEnd && self < count;
+
+    const int sideSquared = sideCount * sideCount;
+    const int sourceZ = sourceCell / sideSquared;
+    const int sourceRemainder = sourceCell - sourceZ * sideSquared;
+    const int sourceY = sourceRemainder / sideCount;
+    const int sourceX = sourceRemainder - sourceY * sideCount;
+
+    glm::vec3 selfPosition(0.0f);
+    glm::vec3 selfVelocity(0.0f);
+    CellBounds targetBounds{};
+    if (active) {
+        selfPosition = positions[self];
+        selfVelocity = oldVelocities[self];
+        const int3 selfCell = make_int3(sourceX, sourceY, sourceZ);
+        targetBounds = boundedSearch
+            ? boundedSearchBounds(selfPosition, gridMinimum, inverseCellWidth,
+                                  cellWidth, sideCount)
+            : fixedSearchBounds(selfPosition, selfCell, gridMinimum,
+                                cellWidth, sideCount);
+    }
+    RuleAccumulator accumulator = makeAccumulator();
+
+    // The source-cell union is uniform within this warp. Other warps can visit
+    // different cells and tile counts because their shared slices are disjoint.
+    const int reach = static_cast<int>(ceilf(kRule1Distance / cellWidth));
+    const int minX = clampCell(sourceX - reach, sideCount);
+    const int maxX = clampCell(sourceX + reach, sideCount);
+    const int minY = clampCell(sourceY - reach, sideCount);
+    const int maxY = clampCell(sourceY + reach, sideCount);
+    const int minZ = clampCell(sourceZ - reach, sideCount);
+    const int maxZ = clampCell(sourceZ + reach, sideCount);
+
+    for (int z = minZ; z <= maxZ; ++z) {
+        for (int y = minY; y <= maxY; ++y) {
+            for (int x = minX; x <= maxX; ++x) {
+                const int neighborCell = gridIndex3Dto1D(x, y, z, sideCount);
+                const int neighborStart = cellStarts[neighborCell];
+                if (neighborStart < 0) {
+                    continue; // uniform within this task's warp
+                }
+                const int neighborEnd = cellEnds[neighborCell];
+
+                bool targetUsesCell = active &&
+                    x >= targetBounds.minimum.x && x <= targetBounds.maximum.x &&
+                    y >= targetBounds.minimum.y && y <= targetBounds.maximum.y &&
+                    z >= targetBounds.minimum.z && z <= targetBounds.maximum.z;
+                if (targetUsesCell && boundedSearch) {
+                    targetUsesCell = cellMayIntersectNeighborhood(
+                        selfPosition, x, y, z, gridMinimum, cellWidth, sideCount);
+                }
+                if (!__any_sync(warpMask, targetUsesCell)) {
+                    continue;
+                }
+
+                for (int tile = neighborStart; tile < neighborEnd;
+                     tile += kWarpTaskSize) {
+                    const int other = tile + lane;
+                    if (other < neighborEnd) {
+                        warpPositions[lane] = positions[other];
+                        warpVelocities[lane] = oldVelocities[other];
+                    }
+                    // Inactive target lanes still load and participate in both
+                    // barriers so every consumer observes a complete warp tile.
+                    __syncwarp(warpMask);
+
+                    if (targetUsesCell) {
+                        const int remaining = neighborEnd - tile;
+                        const int tileCount = remaining < kWarpTaskSize
+                            ? remaining
+                            : kWarpTaskSize;
+                        // Expose a few independent loads while preserving sum order.
+                        #pragma unroll 4
+                        for (int offset = 0; offset < tileCount; ++offset) {
+                            const int otherIndex = tile + offset;
+                            if (otherIndex == self) {
+                                continue;
+                            }
+                            accumulateNeighbor(selfPosition, warpPositions[offset],
+                                               warpVelocities[offset], accumulator);
+                        }
+                    }
+                    // All lanes finish reading before any lane reuses its slot.
+                    __syncwarp(warpMask);
                 }
             }
         }
@@ -1186,10 +1314,11 @@ void gatherCoherentState() {
 }
 
 void buildSharedTasks() {
+    const int tileSize = sharedTaskTileSize(g_config.blockSize);
     const unsigned int blocks =
         blocksFor(static_cast<std::size_t>(g_grid.cellCount + 1), g_config.blockSize);
     kernBuildTaskCounts<<<blocks, g_config.blockSize>>>(
-        g_grid.cellCount, g_config.blockSize, g_gridCellStarts, g_gridCellEnds,
+        g_grid.cellCount, tileSize, g_gridCellStarts, g_gridCellEnds,
         g_taskCounts);
     checkKernelLaunch("kernBuildTaskCounts");
 
@@ -1198,7 +1327,7 @@ void buildSharedTasks() {
     const unsigned int cellBlocks =
         blocksFor(static_cast<std::size_t>(g_grid.cellCount), g_config.blockSize);
     kernBuildTaskMap<<<cellBlocks, g_config.blockSize>>>(
-        g_grid.cellCount, g_config.blockSize, g_gridCellStarts,
+        g_grid.cellCount, tileSize, g_gridCellStarts,
         g_taskCounts, g_taskOffsets, g_taskCells, g_taskStarts);
     checkKernelLaunch("kernBuildTaskMap");
 }
@@ -1243,6 +1372,13 @@ void Boids::initSimulation(int objectCount, const SimulationConfig& config) {
     int taskCapacity = 0;
     const std::size_t requestedBytes =
         estimateAllocationBytes(objectCount, grid, config.blockSize, taskCapacity);
+    const unsigned int sharedVelocityBlocks = blocksFor(
+        static_cast<std::size_t>(taskCapacity),
+        sharedTasksPerVelocityBlock(config.blockSize));
+    if (sharedVelocityBlocks > static_cast<unsigned int>(properties.maxGridSize[0])) {
+        throw std::invalid_argument(
+            "shared task capacity exceeds the device's x-grid limit");
+    }
 
     if (g_initialized || g_positions != nullptr || g_events.created) {
         endSimulation();
@@ -1414,14 +1550,28 @@ void Boids::stepSimulation(Implementation implementation, float dt) {
     } else {
         const std::size_t sharedBytes =
             static_cast<std::size_t>(g_config.blockSize) * 2 * sizeof(glm::vec3);
-        kernUpdateVelocityShared<<<g_taskCapacity, g_config.blockSize, sharedBytes>>>(
-            g_numObjects, g_grid.sideCount, g_grid.cellCount,
-            g_grid.minimum, g_grid.inverseCellWidth, g_grid.cellWidth, bounded,
-            g_gridCellStarts, g_gridCellEnds, g_taskOffsets,
-            g_taskCells, g_taskStarts, g_positionScratch,
-            g_velocityScratch, g_velocityCurrent);
-        checkKernelLaunch("kernUpdateVelocityShared");
-        g_lastVelocityBlockCount = g_taskCapacity;
+        const unsigned int velocityBlocks = blocksFor(
+            static_cast<std::size_t>(g_taskCapacity),
+            sharedTasksPerVelocityBlock(g_config.blockSize));
+        if (usesWarpPackedSharedKernel(g_config.blockSize)) {
+            kernUpdateVelocitySharedWarpPacked
+                <<<velocityBlocks, g_config.blockSize, sharedBytes>>>(
+                    g_numObjects, g_grid.sideCount, g_grid.cellCount,
+                    g_grid.minimum, g_grid.inverseCellWidth, g_grid.cellWidth, bounded,
+                    g_gridCellStarts, g_gridCellEnds, g_taskOffsets,
+                    g_taskCells, g_taskStarts, g_positionScratch,
+                    g_velocityScratch, g_velocityCurrent);
+            checkKernelLaunch("kernUpdateVelocitySharedWarpPacked");
+        } else {
+            kernUpdateVelocityShared<<<velocityBlocks, g_config.blockSize, sharedBytes>>>(
+                g_numObjects, g_grid.sideCount, g_grid.cellCount,
+                g_grid.minimum, g_grid.inverseCellWidth, g_grid.cellWidth, bounded,
+                g_gridCellStarts, g_gridCellEnds, g_taskOffsets,
+                g_taskCells, g_taskStarts, g_positionScratch,
+                g_velocityScratch, g_velocityCurrent);
+            checkKernelLaunch("kernUpdateVelocityShared");
+        }
+        g_lastVelocityBlockCount = static_cast<int>(velocityBlocks);
     }
     endStage(ProfileStage::Velocity);
 

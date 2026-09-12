@@ -531,6 +531,9 @@ local.properties
 .settings/
 .loadpath
 
+# Keep the small per-run logs referenced by benchmark manifests.
+!results/benchmarks/**/logs/*.log
+
 # Eclipse Core
 .project
 

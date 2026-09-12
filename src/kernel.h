@@ -42,6 +42,9 @@ struct StepTimings {
 void initSimulation(int N, const SimulationConfig& config = SimulationConfig{});
 void stepSimulation(Implementation implementation, float dt);
 StepTimings lastStepTimings();
+// Reports velocity-grid blocks from the last step. For Shared, tile T is 32 for
+// block-size multiples of 32 (otherwise T=B), capacity C=min(N,cells+N/T), and
+// the reported launch is ceil(C/(B/32)) for packed blocks or C for fallback.
 int lastVelocityBlockCount();
 void setSimulationState(const std::vector<glm::vec3>& positions,
                         const std::vector<glm::vec3>& velocities);
