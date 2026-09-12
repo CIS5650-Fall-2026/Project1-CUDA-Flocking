@@ -1,0 +1,1 @@
+Created images/flocking.gif and images/flocking.png from 150 captured frames.

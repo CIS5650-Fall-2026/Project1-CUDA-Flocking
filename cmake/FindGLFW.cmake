@@ -49,7 +49,7 @@ else()
 	# Find include files
 	find_path(
 		GLFW_INCLUDE_DIR
-		NAMES GLFW/glfw.h
+		NAMES GLFW/glfw3.h
 		PATHS
 		/usr/include
 		/usr/local/include

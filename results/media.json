@@ -1,0 +1,39 @@
+{
+  "source_commit": "a14a40eef0c882b2c7376ddad7a32b5fd5b45490",
+  "captured_on": "2026-09-12",
+  "renderer": "NVIDIA L4/PCIe/SSE2",
+  "opengl": "3.3.0 NVIDIA 580.178.04",
+  "mode": "coherent",
+  "search": "fixed",
+  "boids": 100000,
+  "cell_width": 5,
+  "block_size": 128,
+  "seed": 1,
+  "dt": 0.2,
+  "camera": "fixed default camera",
+  "raw_capture": {
+    "count": 150,
+    "first_completed_step": 1001,
+    "last_completed_step": 1597,
+    "step_interval": 4,
+    "width": 1280,
+    "height": 720
+  },
+  "screenshot": {
+    "completed_step": 1301,
+    "width": 1280,
+    "height": 720
+  },
+  "animation": {
+    "source_fps": 30,
+    "fps": 20,
+    "frames": 100,
+    "duration_ms": 5000,
+    "width": 640,
+    "height": 360
+  },
+  "sha256": {
+    "images/flocking.png": "4905f0ef8361311fdd570f594fd86c6b629deedc097cc42a511539b795dcb350",
+    "images/flocking.gif": "25d27c704dfd318ef6ebec8ca15a563d438db8aa360e90f00447f6398463fde0"
+  }
+}

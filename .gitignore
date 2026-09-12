@@ -7,6 +7,27 @@ cis5650_boids_generated_kernel*
 *.xcodeproj
 build
 
+# Local workstation credentials, caches, and generated builds.
+.local/
+build-*/
+.venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+*.pem
+*.key
+
+# Large profiling reports and raw video frames stay local. Commit plots,
+# compact benchmark CSVs, and the selected screenshot/animation instead.
+*.ncu-rep
+*.nsys-rep
+*.qdrep
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+capture-frames/
+
 # Created by https://www.gitignore.io/api/linux,osx,sublimetext,windows,jetbrains,vim,emacs,cmake,c++,cuda,visualstudio,webstorm,eclipse,xcode
 
 ### Linux ###
@@ -509,6 +530,9 @@ tmp/
 local.properties
 .settings/
 .loadpath
+
+# Keep the small per-run logs referenced by benchmark manifests.
+!results/benchmarks/**/logs/*.log
 
 # Eclipse Core
 .project

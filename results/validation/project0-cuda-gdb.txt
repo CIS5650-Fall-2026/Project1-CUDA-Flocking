@@ -1,0 +1,27 @@
+Breakpoint 1 at 0x15e2e: file /home/ubuntu/cis5650/project0-stock/cuda-gl-check/src/kernel.cu, line 74.
+[Thread debugging using libthread_db enabled]
+Using host libthread_db library "/lib/x86_64-linux-gnu/libthread_db.so.1".
+[New Thread 0x7ffff19ff000 (LWP 25462)]
+[New Thread 0x7fffebfff000 (LWP 25463)]
+[Detaching after fork from child process 25464]
+[New Thread 0x7fffe93d5000 (LWP 25472)]
+[New Thread 0x7fffe8bd4000 (LWP 25473)]
+[Switching focus to CUDA kernel 0, grid 1, block (0,0,0), thread (0,0,0), device 0, sm 0, warp 0, lane 0]
+
+CUDA thread hit Breakpoint 1.2, createVersionVisualization<<<(50,50,1),(16,16,1)>>> (PBOpos=0x7fffcba00000, width=800, height=800, major=8, minor=9) at /home/ubuntu/cis5650/project0-stock/cuda-gl-check/src/kernel.cu:75
+75	    int x = (blockIdx.x * blockDim.x) + threadIdx.x;
+76	    int y = (blockIdx.y * blockDim.y) + threadIdx.y;
+77	    int index = x + (y * width);
+79	    if (x <= width && y <= height) {
+  Kernel Parent Dev Grid Status           SMs Mask   GridDim  BlockDim Invocation                   
+*      0      -   0    1 Active 0x03ffffffffffffff (50,50,1) (16,16,1) createVersionVisualization() 
+  BlockIdx ThreadIdx To BlockIdx To ThreadIdx Count                 PC                                                        Filename  Line 
+Kernel 0
+*  (0,0,0)   (0,0,0)     (0,0,0)     (15,1,0)    32 0x00007fffcf273ae0 /home/ubuntu/cis5650/project0-stock/cuda-gl-check/src/kernel.cu    79 
+   (0,0,0)   (0,2,0)    (47,6,0)    (15,15,0) 89056 0x00007fffcf2739b0 /home/ubuntu/cis5650/project0-stock/cuda-gl-check/src/kernel.cu    75 
+$1 = 0
+$2 = 0
+$3 = 0
+$4 = 800
+$5 = 8
+$6 = 9

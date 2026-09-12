@@ -1,0 +1,13 @@
+[PASS] all_modes_search_matrix
+[PASS] float_grid_plane_regressions
+[PASS] directed_bounded_non_binary_plane_tangencies
+[PASS] shared_face_edge_corner
+[PASS] shared_dense_fixed_width_5
+[PASS] shared_dense_bounded_width_7_5
+[PASS] shared_packed_task_capacity_bound
+[PASS] shared_block_sizes
+[PASS] velocity_block_count_metadata
+Boids GPU grid-stage unit tests passed
+[PASS] internal_grid_stages_and_state_preservation
+maximum absolute GPU/CPU errors: position=4.768372e-07 [shared fallback block dense tiles, shared, fixed-width5-block16, ID 108 position x], velocity=1.788139e-07 [shared dense/unequal/partial tiles, shared, fixed-width5-block32, ID 18 velocity x]
+simulation_tests: 10 passed, 0 failed (quick GPU subset)

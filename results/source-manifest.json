@@ -1,0 +1,39 @@
+{
+  "git_commit": "a14a40eef0c882b2c7376ddad7a32b5fd5b45490",
+  "sha256": {
+    "CMakeLists.txt": "0c606050025df95e8fb2ceee0a6a33a9917c0d64e7f123e1a154f493da402150",
+    "cmake/FindGLEW.cmake": "6564e5864e8ede75d8ee27cb02aff534ac7bc63db51f0d0bd5b500af55cb2990",
+    "cmake/FindGLFW.cmake": "4046935ea859f61ef53f8168980b0112218dcef641ae337b298998437ec96711",
+    "cmake/FindGLM.cmake": "6f5251aad499e015106737d4d0f13ab504482973dbca59eda337470fc37b70a5",
+    "scripts/aws-install-guard.sh": "0db89d969d63a2f918f3e837d1a9d55f487df80cc11bf9ef59c394ae78a24806",
+    "scripts/aws-with-display.py": "a720d3b752c0f9dc217ac2c6e248c094d21cdc57f7097bf8f9d5a49b9123e5de",
+    "scripts/aws-workstation.py": "ee5a99f6e03ba8340a052b8259792a92916417c6750c2ddfe72cec9ae1db72d3",
+    "scripts/benchmark.py": "f031072a15433da786bfb8c87406616e364e193a3863f317d7c4c5ec8e063638",
+    "scripts/make_animation.sh": "8f0fcd74872baf4d2d8a0a4935ad13b840a9f7fdb0bde0d31f216bbdf94c358c",
+    "scripts/validate_gpu.sh": "4a305792d49a1957dfa9b0d71ba5bb39659457cb7107f713769f0e3c2d80f252",
+    "shaders/boid.frag.glsl": "36fd6b70b55d0988405145c5048af2c59eb10e2436cddb4e024d3121e4ab3f88",
+    "shaders/boid.geom.glsl": "6c94721200e58fe0e1befb6f6dd6828ecd4d7d3267ac4943ca936f9015766769",
+    "shaders/boid.vert.glsl": "a990245af4bf6602853623e660052a51352c156756cf6ef096f8431f6af502dc",
+    "src/benchmark.cpp": "435cf30454441a82ceab7809ea2b9fbfa68a1117dfe989e75bee28907d8c96e4",
+    "src/benchmark.hpp": "adfc36bab1797b365fa7cee7cb8974aa0c377ba3a2f554cb7186760bf9ce30ae",
+    "src/benchmark_main.cpp": "4e72d7f14c7181188b0609b3d21e0ae73c30cc177122beaa1a6882755fa63e11",
+    "src/cudaMat4.hpp": "fcf38c88da739eb26e5b39d31dd5a0b0aa98185024b03056ab40aeecc4c8afe2",
+    "src/glslUtility.cpp": "f57e9de293c43865eb09a31a27a448081e1783bcac43e350c43316bb127787e8",
+    "src/glslUtility.hpp": "01ddf867734b5f7ce0ab711e330332d99d78a6b3167dda7b75ab8f0fcc2c7296",
+    "src/kernel.cu": "50450f3c9fa437516075add82145c551149ba19fd265e8527188d05b23a01dde",
+    "src/kernel.h": "1ffa9476b525be46a5bae0ebbf786220b91b0168302f57541be27109633b6073",
+    "src/main.cpp": "6d1fa38316be3f81cd0e5103e2565c43d1513b983a1ec2a192f607065311fb63",
+    "src/main.hpp": "b31e6d236618cc4b115f06715aba4bdff89070b3849607447322f51a06913220",
+    "src/options.cpp": "68cd3b6ac0aa1e60ebc29df02784852d5b3b8633b03d53bfaf7892e45b778519",
+    "src/options.hpp": "bf46fa19e3ff10f70ce9284b2fde303a7262374da143d9446b71d52e03847e3f",
+    "src/utilityCore.cpp": "45b6df85c5e9cc79b7fc4b097ed3507ee5659510ceaa0e2d9f1fe8dac15c84e5",
+    "src/utilityCore.hpp": "14f1f778e7b2056a8e3f76066e02bfe7b61bc650f5c4f9698e7b8e0e54d7a7ba",
+    "tests/cli_tests.cpp": "f0364c746a9d11177582ec0b28daff07b36af4e94df6399df0a428bb1dd862c6",
+    "tests/simulation_tests.cpp": "cb5af263c68f1b2f3b7233c5c36c5b900f1a10c86a768e519639e129b49ede00"
+  },
+  "plotting_sha256": {
+    "scripts/plot_all.sh": "f15042bea14270ee4068f489698eefc774c3a1cad25a7fba1b4a2ddae41925e5",
+    "scripts/plot_results.py": "6415cc9174f1bbff0fd7d8718e422ebe3955b77f79275dbd05c165cb8ca3622f"
+  },
+  "plotting_note": "Plotting hashes describe the review artifacts. The block-size legend was repositioned after GPU measurements; numerical summary CSVs are unchanged. All measured build and benchmark files in sha256 remain identical to git_commit."
+}

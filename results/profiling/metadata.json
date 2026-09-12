@@ -1,0 +1,60 @@
+{
+  "source_commit": "a14a40eef0c882b2c7376ddad7a32b5fd5b45490",
+  "captured_on": "2026-09-12",
+  "gpu": "NVIDIA L4",
+  "nsight_systems": {
+    "version": "2024.6.2",
+    "mode": "coherent",
+    "boids": 100000,
+    "cell_width": 5,
+    "block_size": 128,
+    "search": "fixed",
+    "seed": 1,
+    "dt": 0.2,
+    "warmup_steps": 5,
+    "measured_steps": 10,
+    "repetitions": 1,
+    "includes_warmup_in_summary": true
+  },
+  "nsight_compute": {
+    "version": "2025.1.1",
+    "modes": [
+      "coherent",
+      "shared"
+    ],
+    "boids": 4000000,
+    "cell_width": 5,
+    "block_size": 128,
+    "search": "fixed",
+    "seed": 1,
+    "dt": 0.2,
+    "warmup_steps": 50,
+    "profiled_matching_kernel_launch": 51,
+    "profiled_kernels_per_mode": 1,
+    "metric_set": "full",
+    "observed_sm_clock_mhz": 795,
+    "clock_and_cache_control": "Nsight Compute defaults; separate from unprofiled benchmark measurements"
+  },
+  "local_binary_reports": {
+    "coherent.nsys-rep": {
+      "sha256": "0ae066be3abe79628f21109504d1e01db69c2491cf81de370d9eec0aad3024b5",
+      "bytes": 85908
+    },
+    "coherent-dense.ncu-rep": {
+      "sha256": "552fe89cc3a248e84f5be98aa6f3d47701c786f875901e90b89ff86c54f0d53a",
+      "bytes": 3160856
+    },
+    "shared.ncu-rep": {
+      "sha256": "93693b9d28f39e6fa2d4a18a3b4dd5eb00db2c7478f180331e62e25a688b7333",
+      "bytes": 3205447
+    }
+  },
+  "export_sha256": {
+    "coherent-dense-capture.txt": "f70cd487a1ea1eec76d28008032481fbe847ccce0c392d672af908538ee5d00f",
+    "coherent-dense-metrics.csv": "04a367d4527698be897907ddff3eabbac6dbfa2782d001419eb99687bf57afe6",
+    "nsys-capture.txt": "e2032705e20a3ba3ee1db0e98b6af7e8a6b1f2aec8e97621b5458866b246c357",
+    "nsys-summary.txt": "d85488fc3ab9c755678736dab9b637705e7b8866103130d9916b541cf327d3ec",
+    "shared-capture.txt": "7237d273f11b241ccb94e7acef0e0b92e6bbb816a66c6b93aebc44f251ece90b",
+    "shared-metrics.csv": "91729c42d144aa0eba686b8c0fd63e9d036798726044b6fd3155a7e00cf56af8"
+  }
+}

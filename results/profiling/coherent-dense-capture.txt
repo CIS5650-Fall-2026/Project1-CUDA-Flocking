@@ -1,0 +1,3 @@
+==PROF== Connected to process 43028 (/home/ubuntu/cis5650/project1/build-release/bin/boids_benchmark)
+==PROF== Disconnected from process 43028
+==PROF== Report: /home/ubuntu/cis5650/project1/results/profiling/coherent-dense.ncu-rep

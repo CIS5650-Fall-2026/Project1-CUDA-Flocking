@@ -1,0 +1,10 @@
+Internal ctest changing into directory: /home/ubuntu/cis5650/project1/build-validation
+Test project /home/ubuntu/cis5650/project1/build-validation
+    Start 1: boids_cli_tests
+1/2 Test #1: boids_cli_tests ..................   Passed    0.00 sec
+    Start 2: boids_simulation_tests
+2/2 Test #2: boids_simulation_tests ...........   Passed    0.38 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.39 sec
