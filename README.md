@@ -81,14 +81,17 @@ benchmarks and simulation tests do not need a display.
 **CMake changes beyond the source list:** C++/CUDA 17; explicit or host-derived
 CUDA architectures; separate simulation, options, benchmark, viewer, and test
 targets; compiler/source metadata; optional OpenGL; isolated dependency include
-paths; system GLM/GLFW/GLEW selection; shader copying; CTest; device debug/line
-information in diagnostic builds; and a corrected GLFW 3 header fallback.
+paths; system GLM/GLFW/GLEW selection; runtime loading from the source shader
+directory via `BOIDS_SHADER_DIR`; CTest; device debug/line information in
+diagnostic builds; and a corrected GLFW 3 header fallback.
 Performance and captures use Release.
 
 ## Correctness and GPU diagnostics
 
-The independent CPU-reference suite passed **22/22** tests on the L4. Maximum
-observed absolute differences: `3.81e-6` position and `4.17e-7` velocity. Both
+The project's validation suite passed
+**22/22** tests on the L4. It includes a separately implemented CPU reference
+and known-answer fixtures; this suite was not supplied by the course.
+Maximum observed absolute differences: `3.81e-6` position and `4.17e-7` velocity. Both
 extra-credit paths pass the same rules and boundary checks. Dense cells, partial
 blocks, and block sizes through 1024 are covered. Compute Sanitizer reported
 **zero errors** for memory, initialization, race, and synchronization checks;
@@ -222,7 +225,7 @@ cells cover volume 8,000, whereas 27 width-5 cells cover only 3,375—about 58% 
 candidate volume at uniform density. Fewer candidate boids can outweigh the
 additional cell lookups.
 
-The smaller grid also allocates 74,088 cell entries instead of 10,648, nearly
+The smaller-cell grid also allocates 74,088 cell entries instead of 10,648, nearly
 seven times as many. At low density, extra lookups and metadata work outweigh
 savings from the already short neighbor lists. At higher density, avoided
 particle comparisons matter more. Coherent layout changes the cost per candidate,
@@ -330,5 +333,6 @@ repetition ratios, with their observed min–max ranges.
 - [Compute Sanitizer documentation](https://docs.nvidia.com/compute-sanitizer/ComputeSanitizer/index.html).
 
 Built from the course starter. [The review guide](docs/review-guide.md) maps changed files and explains the
-course's submission workflow. The owner reviews and controls publication and
-submission.
+course's submission workflow. The [completion checklist](docs/completion-checklist.md)
+maps every assignment requirement to its evidence. The owner reviews and controls
+publication and submission.

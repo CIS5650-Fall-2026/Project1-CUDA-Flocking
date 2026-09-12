@@ -26,7 +26,15 @@ as evidence that profiling works.
 
 ## Numerical checks
 
-The independent CPU oracle evaluates the assignment's three rules from the
+The simulation and CLI tests were added for this project. These are project
+tests, not course-supplied or official grading tests. "Independent CPU
+reference" describes a separate calculation: the CPU
+oracle uses its own all-pairs loop and does not call the CUDA neighbor routines.
+It does not imply independent authorship. The reference and implementation can
+still share an interpretation error; the suite also checks small known-answer
+fixtures directly against the assignment rules.
+
+The CPU oracle evaluates the assignment's three rules from the
 previous state. Comparisons restore persistent boid IDs after coherent sorting,
 so differences in array order do not appear as numerical errors. The oracle
 keeps the assignment's alignment rule, strict radius thresholds, speed clamp,
@@ -59,6 +67,9 @@ inactive targets still participate, and independent warps use disjoint slices.
 All four sanitizer checks below were rerun after integrating these changes and
 the final four-way unrolling of the packed neighbor loop.
 
+Compute Sanitizer is NVIDIA's diagnostic tool. The simulation fixtures exercised
+under it were authored for this project, as were the two CTest test executables.
+
 All optimized diagnostic checks passed:
 
 | Check | Result | Recorded output |
@@ -77,6 +88,24 @@ test using a real NVIDIA OpenGL 3.3 context and CUDA-mapped vertex buffers.
 The final measured source produced the [150-frame coherent capture](../results/validation/final-capture.txt)
 and completed a [120-frame shared/bounded viewer check](../results/validation/final-shared-viewer.txt).
 The resulting PNG and GIF are described in [media.json](../results/media.json).
+
+## Clean-checkout verification
+
+The committed review version `9f9d570449bcb2315a46d12ae8227bbc0ff56d80` was
+cloned from a complete Git bundle into a new directory on the L4 workstation.
+No prior build directory or untracked local files were reused. The README's
+explicit CUDA/CCCL Release configuration and build commands completed, followed
+by CTest: both test executables passed, including all 22 simulation cases.
+
+From the new build directory, the coherent/fixed and shared/bounded viewers
+each completed 120 frames at 100,000 boids, width 5, block size 128, with the
+NVIDIA L4 OpenGL renderer. This also verifies shader loading outside the source
+working directory. The checkout remained clean after the build and runs.
+
+The [complete build/test log](../results/validation/clean-checkout.txt) and
+[verification metadata](../results/validation/clean-checkout.json) preserve the
+result. All measured build and benchmark files match the original benchmark
+revision by SHA-256; subsequent handoff changes are documentation and evidence.
 
 ## Reproduce the checks
 

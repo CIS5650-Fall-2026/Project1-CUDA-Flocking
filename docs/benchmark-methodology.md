@@ -94,6 +94,6 @@ not mixed into the final plots.
 Retain the GPU, driver, toolkit, compiler, source revision, seed, timestep,
 population, cell width, block size, repetition, and visualization settings with
 the measurements. Performance conclusions apply to this GPU and these workloads.
-Short CPU-reference comparisons establish numerical correctness within a stated
-tolerance; long chaotic trajectories need not remain bitwise identical after
+Short CPU-reference comparisons check agreement on the tested states within a
+stated tolerance; long chaotic trajectories need not remain bitwise identical after
 changes in floating-point accumulation order.

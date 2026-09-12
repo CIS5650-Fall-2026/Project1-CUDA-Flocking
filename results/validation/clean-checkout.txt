@@ -1,0 +1,102 @@
+Clean Git checkout verification on NVIDIA L4, 2026-09-12
+Source: local Git bundle of committed implementation branch; no existing build directory.
+9f9d570449bcb2315a46d12ae8227bbc0ff56d80
+-- The CXX compiler identification is GNU 13.3.0
+-- The CUDA compiler identification is NVIDIA 12.8.93
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Detecting CUDA compiler ABI info
+-- Detecting CUDA compiler ABI info - done
+-- Check for working CUDA compiler: /usr/local/cuda-12.8/bin/nvcc - skipped
+-- Detecting CUDA compile features
+-- Detecting CUDA compile features - done
+-- Found CUDAToolkit: /usr/local/cuda-12.8/targets/x86_64-linux/include (found version "12.8.93") 
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Found libcudacxx: /usr/local/cuda-12.8/targets/x86_64-linux/lib/cmake/libcudacxx/libcudacxx-config.cmake (found suitable version "2.7.0.0", minimum required is "2.7.0.0") 
+-- Found Thrust: /usr/local/cuda-12.8/targets/x86_64-linux/lib/cmake/thrust/thrust-config.cmake (found suitable exact version "2.7.0.0") 
+-- Found CUB: /usr/local/cuda-12.8/targets/x86_64-linux/lib/cmake/cub/cub-config.cmake (found suitable version "2.7.0.0", minimum required is "2.7.0.0") 
+-- Found CCCL: /usr/local/cuda-12.8/targets/x86_64-linux/lib/cmake/cccl/cccl-config.cmake (found version "2.7.0.0") 
+-- Found OpenGL: /usr/lib/x86_64-linux-gnu/libOpenGL.so   
+-- Found GLEW: /usr/include  
+-- Configuring done (3.4s)
+-- Generating done (0.0s)
+-- Build files have been written to: /home/ubuntu/cis5650/project1-review-9f9d570/build-release
+[1/14] Building CXX object CMakeFiles/boids_benchmark.dir/src/benchmark_main.cpp.o
+[2/14] Building CXX object CMakeFiles/boids_options.dir/src/options.cpp.o
+[3/14] Linking CXX static library lib/libboids_options.a
+[4/14] Building CXX object CMakeFiles/boids_benchmark_support.dir/src/benchmark.cpp.o
+[5/14] Building CXX object CMakeFiles/boids_cli_tests.dir/tests/cli_tests.cpp.o
+[6/14] Linking CXX executable bin/boids_cli_tests
+[7/14] Building CXX object CMakeFiles/cis5650_boids.dir/src/main.cpp.o
+[8/14] Building CXX object CMakeFiles/boids_tests.dir/tests/simulation_tests.cpp.o
+[9/14] Building CUDA object CMakeFiles/boids_simulation.dir/src/kernel.cu.o
+[10/14] Linking CUDA static library lib/libboids_simulation.a
+[11/14] Linking CXX static library lib/libboids_benchmark_support.a
+[12/14] Linking CXX executable bin/boids_benchmark
+[13/14] Linking CXX executable bin/boids_tests
+[14/14] Linking CXX executable bin/cis5650_boids
+Internal ctest changing into directory: /home/ubuntu/cis5650/project1-review-9f9d570/build-release
+UpdateCTestConfiguration  from :/home/ubuntu/cis5650/project1-review-9f9d570/build-release/DartConfiguration.tcl
+UpdateCTestConfiguration  from :/home/ubuntu/cis5650/project1-review-9f9d570/build-release/DartConfiguration.tcl
+Test project /home/ubuntu/cis5650/project1-review-9f9d570/build-release
+Constructing a list of tests
+Done constructing a list of tests
+Updating test list for fixtures
+Added 0 tests to meet fixture requirements
+Checking test dependency graph...
+Checking test dependency graph end
+test 1
+    Start 1: boids_cli_tests
+
+1: Test command: /home/ubuntu/cis5650/project1-review-9f9d570/build-release/bin/boids_cli_tests
+1: Working Directory: /home/ubuntu/cis5650/project1-review-9f9d570/build-release
+1: Test timeout computed to be: 10000000
+1: CLI parsing tests passed
+1/2 Test #1: boids_cli_tests ..................   Passed    0.00 sec
+test 2
+    Start 2: boids_simulation_tests
+
+2: Test command: /home/ubuntu/cis5650/project1-review-9f9d570/build-release/bin/boids_tests
+2: Working Directory: /home/ubuntu/cis5650/project1-review-9f9d570/build-release
+2: Test timeout computed to be: 10000000
+2: [PASS] known_rule_values
+2: [PASS] all_modes_search_matrix
+2: [PASS] float_grid_plane_regressions
+2: [PASS] directed_bounded_non_binary_plane_tangencies
+2: [PASS] shared_face_edge_corner
+2: [PASS] shared_dense_fixed_width_5
+2: [PASS] shared_dense_bounded_width_7_5
+2: [PASS] shared_packed_task_capacity_bound
+2: [PASS] shared_block_sizes
+2: [PASS] zero_and_singleton
+2: [PASS] velocity_block_count_metadata
+2: [PASS] speed_clamp_and_wrap
+2: [PASS] ordinary_euclidean_not_toroidal
+2: [PASS] out_of_domain_grid_coordinate_clamping
+2: [PASS] deterministic_initialization
+2: [PASS] repeated_init_and_end
+2: [PASS] invalid_inputs
+2: [PASS] persistent_ids_and_backend_switching
+2: [PASS] short_trajectories
+2: [PASS] legacy_wrappers
+2: [PASS] profiling_stage_bookkeeping
+2: Boids GPU grid-stage unit tests passed
+2: [PASS] internal_grid_stages_and_state_preservation
+2: maximum absolute GPU/CPU errors: position=3.814697e-06 [backend switching step 6 (coherent), ID 20 position x], velocity=4.172325e-07 [backend switching step 7 (scattered), ID 20 velocity x]
+2: simulation_tests: 22 passed, 0 failed
+2/2 Test #2: boids_simulation_tests ...........   Passed    0.40 sec
+
+100% tests passed, 0 tests failed out of 2
+
+Total Test time (real) =   0.40 sec
+OpenGL renderer: NVIDIA L4/PCIe/SSE2
+OpenGL version: 3.3.0 NVIDIA 580.178.04
+OpenGL renderer: NVIDIA L4/PCIe/SSE2
+OpenGL version: 3.3.0 NVIDIA 580.178.04
+9f9d570449bcb2315a46d12ae8227bbc0ff56d80
+Verification process exit code: 0
