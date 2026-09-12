@@ -1,0 +1,4 @@
+CUDA NVIDIA L4 (compute 8.9, runtime 12.8)
+rep 1/3 mode=naive search=fixed boids=100000 velocity_blocks=391 logical_blocks=391 gpu_ms/step=46.8744 simulation_fps=21.3 wall_ms/step=46.8746 application_fps=21.3 rendered=false profile_total_ms=47.0045
+rep 2/3 mode=naive search=fixed boids=100000 velocity_blocks=391 logical_blocks=391 gpu_ms/step=47.1390 simulation_fps=21.2 wall_ms/step=47.1392 application_fps=21.2 rendered=false profile_total_ms=47.1181
+rep 3/3 mode=naive search=fixed boids=100000 velocity_blocks=391 logical_blocks=391 gpu_ms/step=47.1041 simulation_fps=21.2 wall_ms/step=47.1043 application_fps=21.2 rendered=false profile_total_ms=47.1181

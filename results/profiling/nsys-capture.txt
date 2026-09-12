@@ -1,0 +1,7 @@
+CUDA NVIDIA L4 (compute 8.9, runtime 12.8)
+rep 1/1 mode=coherent search=fixed boids=100000 velocity_blocks=782 logical_blocks=782 gpu_ms/step=0.1698 simulation_fps=5889.4 wall_ms/step=0.1697 application_fps=5894.0 rendered=false
+Collecting data...
+Generating '/tmp/nsys-report-0f51.qdstrm'
+[1/1] [0%                          ] coherent.nsys-rep[1/1] [0%                          ] coherent.nsys-rep[1/1] [=====32%                    ] coherent.nsys-rep[1/1] [=======37%                  ] coherent.nsys-rep[1/1] [========42%                 ] coherent.nsys-rep[1/1] [===============65%          ] coherent.nsys-rep[1/1] [=====================87%    ] coherent.nsys-rep[1/1] [=====================88%    ] coherent.nsys-rep[1/1] [========================100%] coherent.nsys-rep[1/1] [========================100%] coherent.nsys-rep
+Generated:
+    /home/ubuntu/cis5650/project1/results/profiling/coherent.nsys-rep

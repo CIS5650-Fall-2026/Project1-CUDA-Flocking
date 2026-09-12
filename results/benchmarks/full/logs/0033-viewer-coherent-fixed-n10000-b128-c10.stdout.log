@@ -1,0 +1,6 @@
+OpenGL renderer: NVIDIA L4/PCIe/SSE2
+OpenGL version: 3.3.0 NVIDIA 580.178.04
+CUDA NVIDIA L4 (compute 8.9, runtime 12.8)
+rep 1/3 mode=coherent search=fixed boids=10000 velocity_blocks=79 logical_blocks=79 gpu_ms/step=n/a simulation_fps=n/a wall_ms/step=0.4329 application_fps=2309.8 rendered=true profile_total_ms=0.1121
+rep 2/3 mode=coherent search=fixed boids=10000 velocity_blocks=79 logical_blocks=79 gpu_ms/step=n/a simulation_fps=n/a wall_ms/step=0.3943 application_fps=2536.2 rendered=true profile_total_ms=0.1117
+rep 3/3 mode=coherent search=fixed boids=10000 velocity_blocks=79 logical_blocks=79 gpu_ms/step=n/a simulation_fps=n/a wall_ms/step=0.3948 application_fps=2532.8 rendered=true profile_total_ms=0.1121

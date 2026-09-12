@@ -1,0 +1,28 @@
+Source revision: a14a40eef0c882b2c7376ddad7a32b5fd5b45490
+Build: Release, CUDA architecture 89, NVIDIA L4
+
+[PASS] known_rule_values
+[PASS] all_modes_search_matrix
+[PASS] float_grid_plane_regressions
+[PASS] directed_bounded_non_binary_plane_tangencies
+[PASS] shared_face_edge_corner
+[PASS] shared_dense_fixed_width_5
+[PASS] shared_dense_bounded_width_7_5
+[PASS] shared_packed_task_capacity_bound
+[PASS] shared_block_sizes
+[PASS] zero_and_singleton
+[PASS] velocity_block_count_metadata
+[PASS] speed_clamp_and_wrap
+[PASS] ordinary_euclidean_not_toroidal
+[PASS] out_of_domain_grid_coordinate_clamping
+[PASS] deterministic_initialization
+[PASS] repeated_init_and_end
+[PASS] invalid_inputs
+[PASS] persistent_ids_and_backend_switching
+[PASS] short_trajectories
+[PASS] legacy_wrappers
+[PASS] profiling_stage_bookkeeping
+Boids GPU grid-stage unit tests passed
+[PASS] internal_grid_stages_and_state_preservation
+maximum absolute GPU/CPU errors: position=3.814697e-06 [backend switching step 6 (coherent), ID 20 position x], velocity=4.172325e-07 [backend switching step 7 (scattered), ID 20 velocity x]
+simulation_tests: 22 passed, 0 failed

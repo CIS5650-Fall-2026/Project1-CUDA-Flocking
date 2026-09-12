@@ -1,0 +1,2 @@
+OpenGL renderer: NVIDIA L4/PCIe/SSE2
+OpenGL version: 3.3.0 NVIDIA 580.178.04

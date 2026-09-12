@@ -1,0 +1,9 @@
+plot,panel,series,x,metric,unit,samples,median,minimum,maximum
+cells,headless,"coherent, fixed, N=10,000",5.0,simulation_fps,timesteps/s,3,10891.234111220265,10887.591609821151,10932.077363263543
+cells,headless,"coherent, fixed, N=10,000",10.0,simulation_fps,timesteps/s,3,11441.061147248496,11125.747485163827,11509.958713142672
+cells,headless,"coherent, fixed, N=100,000",5.0,simulation_fps,timesteps/s,3,6055.262493494746,6028.535645179613,6071.073365557965
+cells,headless,"coherent, fixed, N=100,000",10.0,simulation_fps,timesteps/s,3,4874.647653835007,4872.7167620925,4879.64053453716
+cells,headless,"scattered, fixed, N=10,000",5.0,simulation_fps,timesteps/s,3,9232.01457011821,9231.52365444998,9232.928267416237
+cells,headless,"scattered, fixed, N=10,000",10.0,simulation_fps,timesteps/s,3,10119.294798519033,9872.229562176462,10125.064695294817
+cells,headless,"scattered, fixed, N=100,000",5.0,simulation_fps,timesteps/s,3,1653.1033208493798,1653.1033208493798,1677.0491703646508
+cells,headless,"scattered, fixed, N=100,000",10.0,simulation_fps,timesteps/s,3,1222.5445832083867,1183.6691014881205,1224.899613406012

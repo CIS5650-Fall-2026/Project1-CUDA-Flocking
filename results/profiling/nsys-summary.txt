@@ -1,0 +1,31 @@
+Generating SQLite file results/profiling/coherent.sqlite from results/profiling/coherent.nsys-rep
+Processing [results/profiling/coherent.sqlite] with [/opt/nvidia/nsight-systems/2024.6.2/host-linux-x64/reports/cuda_gpu_kern_sum.py]... 
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+50.8,996642,15,66442.8,66080.0,62336,71840,2901.1,"<unnamed>::kernUpdateVelocityCoherent(int, int, glm::vec<(int)3, float, (glm::qualifier)0>, float, float, int, const int *, const int *, const glm::vec<(int)3, float, (glm::qualifier)0> *, const glm::vec<(int)3, float, (glm::qualifier)0> *, glm::vec<(int)3, float, (glm::qualifier)0> *)"
+26.5,519393,60,8656.5,8784.0,7232,10016,1012.8,"void cub::CUB_200700_890_NS::DeviceRadixSortOnesweepKernel<cub::CUB_200700_890_NS::DeviceRadixSortPolicy<int, int, unsigned long long>::Policy900, (bool)0, int, int, unsigned long long, int, int, cub::CUB_200700_890_NS::detail::identity_decomposer_t>(T7 *, T7 *, T5 *, const T5 *, T3 *, const T3 *, T4 *, const T4 *, T6, int, int, T8)"
+11.2,219168,15,14611.2,14624.0,14560,14656,29.1,"<unnamed>::kernComputeIndices(int, int, glm::vec<(int)3, float, (glm::qualifier)0>, float, float, const glm::vec<(int)3, float, (glm::qualifier)0> *, int *, int *)"
+4.0,79040,15,5269.3,4608.0,4448,14656,2597.9,"<unnamed>::kernGatherCoherent(int, const int *, const glm::vec<(int)3, float, (glm::qualifier)0> *, const glm::vec<(int)3, float, (glm::qualifier)0> *, const int *, glm::vec<(int)3, float, (glm::qualifier)0> *, glm::vec<(int)3, float, (glm::qualifier)0> *, int *)"
+2.7,53792,15,3586.1,3584.0,3552,3776,56.0,"void cub::CUB_200700_890_NS::DeviceRadixSortHistogramKernel<cub::CUB_200700_890_NS::DeviceRadixSortPolicy<int, int, unsigned long long>::Policy900, (bool)0, int, unsigned long long, cub::CUB_200700_890_NS::detail::identity_decomposer_t>(T4 *, const T3 *, T4, int, int, T5)"
+1.9,37248,15,2483.2,2464.0,2464,2560,26.5,"<unnamed>::kernUpdatePositions(int, float, glm::vec<(int)3, float, (glm::qualifier)0> *, const glm::vec<(int)3, float, (glm::qualifier)0> *)"
+1.7,33024,15,2201.6,2208.0,2176,2240,17.9,"<unnamed>::kernIdentifyCellRanges(int, const int *, int *, int *)"
+1.1,21056,15,1403.7,1408.0,1376,1408,11.3,"void cub::CUB_200700_890_NS::DeviceRadixSortExclusiveSumKernel<cub::CUB_200700_890_NS::DeviceRadixSortPolicy<int, int, unsigned long long>::Policy900, unsigned long long>(T2 *)"
+0.1,2848,1,2848.0,2848.0,2848,2848,0.0,"<unnamed>::kernInitializeParticles(int, unsigned int, glm::vec<(int)3, float, (glm::qualifier)0> *, int *)"
+
+Processing [results/profiling/coherent.sqlite] with [/opt/nvidia/nsight-systems/2024.6.2/host-linux-x64/reports/cuda_api_sum.py]... 
+Time (%),Total Time (ns),Num Calls,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+92.7,109860357,1,109860357.0,109860357.0,109860357,109860357,0.0,cudaMemGetInfo
+3.3,3862675,2,1931337.5,1931337.5,1765274,2097401,234849.3,cudaGetDeviceProperties_v2_v12000
+1.7,1990361,166,11990.1,3135.0,2820,1332732,103223.1,cudaLaunchKernel
+1.3,1575432,29,54325.2,74662.0,2230,100793,38425.8,cudaFree
+0.5,533772,29,18405.9,3880.0,2169,111783,33355.9,cudaMalloc
+0.3,306137,90,3401.5,2975.5,2130,28410,2781.1,cudaMemsetAsync
+0.1,152273,40,3806.8,3325.0,2990,7551,1208.8,cudaMemset
+0.1,79182,3,26394.0,6180.0,1230,71772,39376.4,cudaDeviceSynchronize
+0.1,63821,1,63821.0,63821.0,63821,63821,0.0,cudaEventSynchronize
+0.0,37690,15,2512.7,1030.0,831,21561,5287.2,cudaStreamSynchronize
+0.0,21980,2,10990.0,10990.0,5280,16700,8075.2,cudaMemcpy
+0.0,11591,2,5795.5,5795.5,4811,6780,1392.3,cudaEventRecord
+0.0,7251,2,3625.5,3625.5,2760,4491,1224.0,cudaEventCreate
+0.0,2120,2,1060.0,1060.0,430,1690,891.0,cudaEventDestroy
+0.0,1070,1,1070.0,1070.0,1070,1070,0.0,cuModuleGetLoadingMode
+

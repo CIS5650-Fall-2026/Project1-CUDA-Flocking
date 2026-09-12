@@ -1,0 +1,17 @@
+plot,panel,series,x,metric,unit,samples,median,minimum,maximum
+speedups,shared_vs_coherent,"bounded, width=10, block=32",250000,coherent_ms/shared_ms,×,3,0.7101620640526631,0.7042897207317055,0.7162562648693073
+speedups,shared_vs_coherent,"bounded, width=10, block=32",1000000,coherent_ms/shared_ms,×,3,0.7589093354697389,0.7569626110605909,0.7591973171736465
+speedups,shared_vs_coherent,"bounded, width=5, block=32",250000,coherent_ms/shared_ms,×,3,0.29857419641036664,0.2969350356542197,0.30326827946894175
+speedups,shared_vs_coherent,"bounded, width=5, block=32",1000000,coherent_ms/shared_ms,×,3,0.7917240889593166,0.7869627985717831,0.7943701929011835
+speedups,shared_vs_coherent,"fixed, width=10, block=32",250000,coherent_ms/shared_ms,×,3,0.7018632245213203,0.6978717477998685,0.7253308307954588
+speedups,shared_vs_coherent,"fixed, width=10, block=32",1000000,coherent_ms/shared_ms,×,3,0.7253550343851781,0.724672696159793,0.726075591588656
+speedups,shared_vs_coherent,"fixed, width=5, block=32",250000,coherent_ms/shared_ms,×,3,0.32570904060853756,0.31463337926200585,0.3263082815932017
+speedups,shared_vs_coherent,"fixed, width=5, block=32",1000000,coherent_ms/shared_ms,×,3,0.8166153877329337,0.8033611188797624,0.8213302779886025
+speedups,bounded_vs_fixed,"coherent, width=10, block=32",250000,fixed_ms/bounded_ms,×,3,0.9787987667593534,0.9707709973204155,1.0213659016829744
+speedups,bounded_vs_fixed,"coherent, width=10, block=32",1000000,fixed_ms/bounded_ms,×,3,1.0008126873945529,0.999057980738319,1.000999841558112
+speedups,bounded_vs_fixed,"coherent, width=5, block=32",250000,fixed_ms/bounded_ms,×,3,0.9305168427660875,0.9296293865439887,0.9371418362261337
+speedups,bounded_vs_fixed,"coherent, width=5, block=32",1000000,fixed_ms/bounded_ms,×,3,0.9804111099693205,0.9711433152538056,0.9830501183712421
+speedups,bounded_vs_fixed,"shared, width=10, block=32",250000,fixed_ms/bounded_ms,×,3,0.9917371151482731,0.9906785030066091,0.9960365277508868
+speedups,bounded_vs_fixed,"shared, width=10, block=32",1000000,fixed_ms/bounded_ms,×,3,1.0462658893408388,1.0444234190431754,1.0466547762828975
+speedups,bounded_vs_fixed,"shared, width=5, block=32",250000,fixed_ms/bounded_ms,×,3,0.8725744663386378,0.8467546411465539,0.8821802305206059
+speedups,bounded_vs_fixed,"shared, width=5, block=32",1000000,fixed_ms/bounded_ms,×,3,0.9507815955287741,0.9505271447320637,0.9513202011221541

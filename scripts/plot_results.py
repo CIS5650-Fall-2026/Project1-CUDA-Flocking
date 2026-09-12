@@ -311,6 +311,7 @@ def plot_blocks(plt, rows, args, summary) -> bool:
            args.title_prefix + "Block-size sweep")
     ax.set_xscale("log", base=2)
     ax.set_yscale("log")  # Keep the slow naive and fast grid sweeps readable together.
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.18), ncol=2, fontsize=8)
     save(plt, fig, args.output_dir / args.blocks_file, args); return True
 
 
