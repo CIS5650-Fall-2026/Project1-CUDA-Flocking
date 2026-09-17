@@ -1,4 +1,7 @@
-**University of Pennsylvania, CIS 5650: GPU Programming and Architecture, Project 1 - Flocking**
+CUDA Flocking
+======================
+
+**University of Pennsylvania, CIS 5650: GPU Programming and Architecture, Project 1**
 
 * Zirui Liu
 * Tested on: Windows 10, NVIDIA GeForce RTX 3060 Laptop GPU, Compute Capability 8.6 (personal computer)
